@@ -4,38 +4,28 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A React-based math game for young children featuring five game modes: Addition, Subtraction, Skip Counting, Number Patterns, and Groups (pre-multiplication). Built as a single-file React component using Tailwind CSS for styling.
+A math game for young children (ages 5 and 7), built with React, Vite and Tailwind CSS 3. It is an installable offline PWA. Pushing to `main` deploys it to GitHub Pages.
+
+Commands: `npm run dev`, `npm run build`, `npm run preview`. There is no test suite.
 
 ## Architecture
 
-**Single-component design** (`math-game.jsx`): The entire app lives in one file with no external dependencies beyond React. This is intentional for simplicity and portability.
+- `src/modes.jsx` - the list of games. Each entry holds its label, colors, question generator, repeat key, question view, speech and solution text. Add or change a game here.
+- `src/App.jsx` - which screen is showing, streak, sounds, speech and session tracking.
+- `src/components/Play.jsx` - plays any mode: question, input, feedback, next.
+- `src/components/questions.jsx` - the picture for each kind of question.
+- `src/components/LongAddition.jsx` - Big Addition: 3-digit column addition with carrying.
+- `src/components/ui.jsx` - shared `Page`, `Pill`, `NumberPad` and `Feedback`.
+- `src/data/` - question generators and their `easy`/`medium`/`hard` ranges.
+- `src/utils/random.js` - `generateFresh` prevents repeated questions. Always generate through it.
+- `src/hooks/useStats.js` - progress, saved in localStorage under `mathGame_*` keys.
 
-**Screen-based navigation**: The `screen` state variable controls which view renders. Valid screens: `home`, `addition`, `subtraction`, `skipcount`, `patterns`, `groups`.
+## Rules
 
-**Problem generation pattern**: Each game mode has a `generate*` function (e.g., `generateAddition`, `generateSkipCount`) that:
-- Creates randomized problem data
-- Stores it in mode-specific state (`problem`, `skipCount`, `patternData`, `groupData`)
-- Resets `userAnswer` and `feedback`
+- Keep mode ids and `mathGame_*` keys unchanged, or saved progress is lost.
+- Every game must fit without scrolling at 360x640 and 390x664, the space phone browsers leave on a small Samsung and an iPhone 12. Use `Page` (it uses `h-dvh`), not `min-h-screen`.
+- Tailwind only finds class names written out in full, so don't build them from pieces.
 
-**Shared components**:
-- `Header` - Navigation bar with home button and score displays
-- `NumberPad` - Touch-friendly numeric input (0-9, clear, submit)
-- `FeedbackDisplay` - Correct/wrong feedback with "Next Problem" button
-- `GameButton`, `StarDisplay`, `ScoreDisplay`, `StreakDisplay` - UI elements
+## Gamification
 
-**Gamification**: Score (+10 per correct), streak tracking, stars earned every 5 consecutive correct answers.
-
-## Setup
-
-No build system exists yet. To use this component:
-1. Add to a React project with Tailwind CSS configured
-2. Import and render `MathGameApp`
-
-## Styling
-
-Uses Tailwind CSS utility classes throughout. Color themes per game mode:
-- Addition: green gradients
-- Subtraction: blue gradients
-- Skip Counting: purple gradients
-- Patterns: orange gradients
-- Groups: pink gradients
++10 per correct answer; a star for every 5 correct in a row. Stars earned in a mode raise its level: medium at 10, hard at 25. Big Addition's level is picked by hand instead.
