@@ -7,6 +7,7 @@ import {
 } from './data/arithmetic';
 import { generatePattern } from './data/patterns';
 import { generateSkipCount } from './data/skipCounting';
+import { generateFresh } from './utils/random';
 import {
   AdditionQuestion,
   GroupsQuestion,
@@ -66,9 +67,8 @@ export const MODES = [
     id: 'longaddition',
     label: 'Big Addition',
     icon: '🧮',
-    wide: true,
     theme: {
-      tile: 'from-teal-500 to-teal-700 border-teal-400',
+      tile: 'from-teal-600 to-teal-800 border-teal-400',
       page: 'from-teal-600 to-teal-700',
       answer: 'text-teal-700 bg-teal-100',
       stat: 'text-teal-400',
@@ -84,8 +84,8 @@ export const MODES = [
     label: 'Multiply',
     icon: '✖️',
     theme: {
-      tile: 'from-yellow-500 to-yellow-700 border-yellow-400',
-      page: 'from-yellow-600 to-yellow-700',
+      tile: 'from-yellow-600 to-yellow-800 border-yellow-400',
+      page: 'from-yellow-700 to-yellow-800',
       answer: 'text-yellow-700 bg-yellow-100',
       stat: 'text-yellow-400',
     },
@@ -100,7 +100,7 @@ export const MODES = [
     label: 'Groups',
     icon: '🍕',
     theme: {
-      tile: 'from-green-500 to-green-700 border-green-400',
+      tile: 'from-green-600 to-green-800 border-green-400',
       page: 'from-green-600 to-green-700',
       answer: 'text-green-700 bg-green-100',
       stat: 'text-green-400',
@@ -125,14 +125,15 @@ export const MODES = [
     keyOf: ({ sequence, missing }) => `${sequence}:${missing}`,
     Question: SkipCountQuestion,
     speech: ({ by }) => `Count by ${by}s. What number is missing?`,
-    solution: ({ sequence }) => sequence.join(', '),
+    solution: ({ sequence, missing }) =>
+      sequence.map((n, i) => (i === missing ? `[${n}]` : n)).join(', '),
   },
   {
     id: 'patterns',
     label: 'Patterns',
     icon: '🔮',
     theme: {
-      tile: 'from-orange-400 to-orange-600 border-orange-300',
+      tile: 'from-orange-600 to-orange-800 border-orange-300',
       page: 'from-orange-600 to-orange-700',
       answer: 'text-orange-700 bg-orange-100',
       stat: 'text-orange-400',
@@ -145,4 +146,14 @@ export const MODES = [
   },
 ];
 
+/** A question this player hasn't just seen. */
+export const newQuestion = (mode, level) =>
+  generateFresh(`${mode.id}:${level}`, () => mode.generate(level), mode.keyOf);
+
 export const BADGES = { easy: '🥉', medium: '🥈', hard: '🥇' };
+
+export const LEVEL_OPTIONS = [
+  { value: 'easy', label: 'Easy' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'hard', label: 'Hard' },
+];

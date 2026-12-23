@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { getColumns } from '../data/arithmetic';
-import { NumberPad } from './ui';
+import { NumberPad, QuestionAndPad } from './ui';
 
 const PLACES = [
   { name: 'ones', one: 'one', short: 'O', color: 'text-blue-600' },
@@ -80,14 +80,14 @@ export default function LongAddition({ question, isFixing, onTap, onCheck }) {
       setWrongIds(wrong.map((box) => box.id));
       setActiveId(wrong.find((box) => !box.isCarry).id);
     }
-    onCheck(isCorrect);
+    onCheck(Number([2, 1, 0].map((place) => values[`digit${place}`]).join('')));
   };
 
   const renderBox = (box, size) => {
     const style = wrongIds.includes(box.id) ? WRONG : IDLE;
     return (
       <button
-        aria-label={`${PLACES[box.place].name} ${box.isCarry ? 'carry' : 'answer'}`}
+        aria-label={`${PLACES[box.place].name} ${box.isCarry ? 'carry' : 'answer'} ${values[box.id] ?? ''}`.trim()}
         onClick={() => setActiveId(box.id)}
         className={`rounded-lg border-2 font-bold ${size} ${box.id === activeId ? ACTIVE : style}`}
       >
@@ -106,7 +106,7 @@ export default function LongAddition({ question, isFixing, onTap, onCheck }) {
       <div key={place} className={`w-14 flex flex-col items-center ${PLACES[place].color}`}>
         <div className="text-xs font-bold" title={PLACES[place].name}>{PLACES[place].short}</div>
         <div className="h-9 flex items-center">
-          {showCarry && renderBox(carryBox, 'w-9 h-8 text-lg')}
+          {showCarry && renderBox(carryBox, 'w-11 h-9 text-lg')}
         </div>
         <div className="text-4xl leading-10 font-bold">{a}</div>
         <div className="text-4xl leading-10 font-bold">{b}</div>
@@ -118,20 +118,22 @@ export default function LongAddition({ question, isFixing, onTap, onCheck }) {
   };
 
   return (
-    <>
-      <div className="flex-1 flex flex-col items-center justify-center gap-2">
-        <div className="flex">
-          <div className="w-8 flex flex-col justify-end">
-            <div className="text-4xl leading-10 font-bold text-gray-700">+</div>
-            <div className="h-14 border-t-4 border-gray-700" />
+    <QuestionAndPad
+      question={
+        <div className="flex-1 flex flex-col items-center justify-center">
+          <div className="flex">
+            <div className="w-8 flex flex-col justify-end">
+              <div className="text-4xl leading-10 font-bold text-gray-700">+</div>
+              <div className="h-14 border-t-4 border-gray-700" />
+            </div>
+            {[2, 1, 0].map(renderColumn)}
           </div>
-          {[2, 1, 0].map(renderColumn)}
+          <p className="min-h-10 flex items-center text-center text-sm font-bold text-gray-700">
+            {getPrompt({ box: activeBox, columns, isFixing, allFilled })}
+          </p>
         </div>
-        <p className="min-h-10 flex items-center text-center text-sm font-bold text-gray-700">
-          {getPrompt({ box: activeBox, columns, isFixing, allFilled })}
-        </p>
-      </div>
-      <NumberPad onNumber={enter} onClear={clear} onCheck={check} canCheck={allFilled} />
-    </>
+      }
+      pad={<NumberPad onNumber={enter} onClear={clear} onCheck={check} canCheck={allFilled} />}
+    />
   );
 }

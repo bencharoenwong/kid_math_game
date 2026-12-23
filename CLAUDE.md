@@ -13,19 +13,27 @@ Commands: `npm run dev`, `npm run build`, `npm run preview`. There is no test su
 - `src/modes.jsx` - the list of games. Each entry holds its label, colors, question generator, repeat key, question view, speech and solution text. Add or change a game here.
 - `src/App.jsx` - which screen is showing, streak, sounds, speech and session tracking.
 - `src/components/Play.jsx` - plays any mode: question, input, feedback, next.
+- `src/components/Challenge.jsx` - one-minute rounds: how many right in 60 seconds.
+- `src/components/AnswerPanel.jsx` - question plus number pad or choices, shared by Play and Challenge.
+- `src/components/AnswerLog.jsx` - for parents: every answer with its time, filtered by hero.
 - `src/components/questions.jsx` - the picture for each kind of question.
 - `src/components/LongAddition.jsx` - Big Addition: 3-digit column addition with carrying.
-- `src/components/ui.jsx` - shared `Page`, `Pill`, `NumberPad` and `Feedback`.
+- `src/components/ui.jsx` - shared `Page`, `GameHeader`, `QuestionAndPad`, `Pill`, `Segmented`, `NumberPad` and `Feedback`.
 - `src/data/` - question generators and their `easy`/`medium`/`hard` ranges.
 - `src/utils/random.js` - `generateFresh` prevents repeated questions. Always generate through it.
-- `src/hooks/useStats.js` - progress, saved in localStorage under `mathGame_*` keys.
+- `src/hooks/useStopwatch.js` - answer timing; pauses while the app is in the background.
+- `src/hooks/useStats.js` - each hero's progress (`mathGame_heroes`) and the answer log (`mathGame_answers`) in localStorage. Also moves progress over from the older shared keys.
 
 ## Rules
 
 - Keep mode ids and `mathGame_*` keys unchanged, or saved progress is lost.
 - Every game must fit without scrolling at 360x640 and 390x664, the space phone browsers leave on a small Samsung and an iPhone 12. Use `Page` (it uses `h-dvh`), not `min-h-screen`.
+- Change screens with `open` and `goBack` in `App.jsx`, which use browser history so Android's Back button works.
+- Buttons are at least 44px tall. The `sideways:` variant is for phones held in landscape.
 - Tailwind only finds class names written out in full, so don't build them from pieces.
 
 ## Gamification
 
-+10 per correct answer; a star for every 5 correct in a row. Stars earned in a mode raise its level: medium at 10, hard at 25. Big Addition's level is picked by hand instead.
++10 per correct answer; a star for every 5 correct in a row. Stars earned in a mode raise its level: medium at 10, hard at 25, never below the starting level a parent sets. Big Addition's level is picked in the game instead.
+
+Challenges don't earn stars or points, because their level is picked by hand. Each child plays as their own hero. Stars, levels, best scores and settings are all kept per hero.

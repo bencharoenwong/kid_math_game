@@ -16,6 +16,20 @@ html, body {
 /* Smooth touch interactions */
 button {
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; /* fast tapping shouldn't zoom the page */
+}
+
+/* Scale everything up on tablets */
+@media (min-width: 700px) and (min-height: 900px) {
+  html {
+    font-size: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-confetti {
+    display: none;
+  }
 }
 
 /* Confetti animation */

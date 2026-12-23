@@ -1,16 +1,20 @@
 import { useState, useEffect } from 'react';
 
-/** Like useState, but saved on the device between visits. */
+/** A saved value, or null if there isn't a readable one. */
+export function readStored(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch (error) {
+    console.warn(`Error reading localStorage key "${key}":`, error);
+    return null;
+  }
+}
+
+/** Like useState, but saved on the device between visits. The initial value can be a function. */
 export function useLocalStorage(key, initialValue) {
-  const [value, setValue] = useState(() => {
-    try {
-      const stored = localStorage.getItem(key);
-      return stored ? JSON.parse(stored) : initialValue;
-    } catch (error) {
-      console.warn(`Error reading localStorage key "${key}":`, error);
-      return initialValue;
-    }
-  });
+  const [value, setValue] = useState(
+    () => readStored(key) ?? (typeof initialValue === 'function' ? initialValue() : initialValue)
+  );
 
   useEffect(() => {
     try {
