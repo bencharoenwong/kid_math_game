@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { median, percent } from '../hooks/useStats';
-import { MODES } from '../modes';
+import { ALL_GAMES } from '../modes';
 import { CHARACTERS, HeroChips } from './CharacterSelect';
 import { Page } from './ui';
 
@@ -18,7 +18,7 @@ export default function AnswerLog({ answers, onBack }) {
 
   const heroes = CHARACTERS.filter(({ id }) => answers.some(({ hero }) => hero === id));
   const shown = answers.filter(({ hero }) => heroId === EVERYONE || hero === heroId);
-  const summaries = MODES.map(({ id, label, theme }) => {
+  const summaries = ALL_GAMES.map(({ id, label, theme }) => {
     const inMode = shown.filter(({ mode }) => mode === id);
     return {
       id,

@@ -21,10 +21,11 @@ export const Pill = ({ icon, color, children }) => (
   </div>
 );
 
-export const GameHeader = ({ title, onHome, children }) => (
+/** `isBack` is for screens that go back to a list instead of the home screen. */
+export const GameHeader = ({ title, onHome, isBack, children }) => (
   <div className="w-full grid grid-cols-[1fr_auto_1fr] items-center mb-2">
-    <button aria-label="Home" onClick={onHome} className="justify-self-start bg-black/20 active:bg-black/40 px-4 py-2 rounded-full text-xl">
-      🏠
+    <button aria-label={isBack ? 'Back' : 'Home'} onClick={onHome} className="justify-self-start bg-black/20 active:bg-black/40 px-4 py-2 rounded-full text-xl text-white">
+      {isBack ? '←' : '🏠'}
     </button>
     <h1 className="text-xl font-bold text-white">{title}</h1>
     <div className="flex gap-1 justify-self-end">{children}</div>

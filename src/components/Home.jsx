@@ -1,4 +1,4 @@
-import { BADGES, MODES } from '../modes';
+import { BADGES, MODES, TRAIL } from '../modes';
 import { Page, Pill } from './ui';
 
 function lastPlayedText(lastPlayed) {
@@ -21,11 +21,11 @@ const Toggle = ({ on, onClick, icon, label }) => (
 const Tile = ({ label, icon, badge, color, onClick }) => (
   <button
     onClick={onClick}
-    className={`relative bg-gradient-to-br px-3 py-[clamp(0.4rem,1.4dvh,1.25rem)] rounded-3xl shadow-xl active:scale-95 transition border-4 ${color}`}
+    className={`relative bg-gradient-to-br px-1 py-[clamp(0.4rem,1.4dvh,1.25rem)] rounded-3xl shadow-xl active:scale-95 transition border-4 ${color}`}
   >
     <span className="absolute top-1.5 right-2.5 text-lg">{badge}</span>
     <div className="text-3xl">{icon}</div>
-    <div className="font-bold text-white">{label}</div>
+    <div className="font-bold text-white text-sm">{label}</div>
   </button>
 );
 
@@ -67,7 +67,8 @@ export default function Home({
           {stats.dailyStreak > 0 && <Pill icon="📅" color="purple">{stats.dailyStreak}d</Pill>}
         </div>
 
-        <div className="grid grid-cols-2 sideways:grid-cols-4 gap-2.5 w-full">
+        <div className="grid grid-cols-3 sideways:grid-cols-5 gap-2 w-full">
+          <Tile label={TRAIL.label} icon={TRAIL.icon} color={TRAIL.theme.tile} onClick={() => onOpen(TRAIL.id)} />
           {MODES.map(({ id, label, icon, theme }) => (
             <Tile key={id} {...{ label, icon }} badge={BADGES[levelOf(id)]} color={theme.tile} onClick={() => onOpen(id)} />
           ))}
