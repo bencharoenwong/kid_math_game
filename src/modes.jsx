@@ -7,6 +7,7 @@ import {
 } from './data/arithmetic';
 import { generatePattern } from './data/patterns';
 import { generateSkipCount } from './data/skipCounting';
+import { trailSolution } from './data/trail';
 import { generateFresh } from './utils/random';
 import {
   AdditionQuestion,
@@ -145,6 +146,26 @@ export const MODES = [
     solution: ({ pattern, answer }) => [...pattern, answer].join(', '),
   },
 ];
+
+/**
+ * The Number Trail has its own steps and screens (see data/trail.js), so it isn't
+ * in MODES. Its answers, points and stars are saved under this id.
+ */
+export const TRAIL = {
+  id: 'trail',
+  label: 'Number Trail',
+  icon: '👣',
+  theme: {
+    tile: 'from-pink-600 to-pink-800 border-pink-300',
+    page: 'from-pink-700 to-pink-800',
+    answer: 'text-pink-700 bg-pink-100',
+    stat: 'text-pink-400',
+  },
+  solution: trailSolution,
+};
+
+/** Everything that appears in the parent screens. */
+export const ALL_GAMES = [TRAIL, ...MODES];
 
 /** A question this player hasn't just seen. */
 export const newQuestion = (mode, level) =>

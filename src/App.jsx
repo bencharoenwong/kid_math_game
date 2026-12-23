@@ -4,22 +4,32 @@ import Challenge from './components/Challenge';
 import CharacterSelect, { CHARACTERS } from './components/CharacterSelect';
 import Confetti from './components/Confetti';
 import Home from './components/Home';
+import NumberTrail from './components/NumberTrail';
 import ParentDashboard from './components/ParentDashboard';
 import Play from './components/Play';
+import TrailWalk from './components/TrailWalk';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { STAR_EVERY, getChallengeBest, getLevel, useStats } from './hooks/useStats';
-import { MODES } from './modes';
+import { stepIndex } from './data/trail';
+import { MODES, TRAIL } from './modes';
 import { playCorrectSound, playStarSound, playTapSound, playWrongSound } from './utils/sounds';
 
+/** The step in a screen name like 'trail:add-5', or null. */
+const trailStepOf = (screen) => {
+  const id = screen.startsWith('trail:') ? screen.slice('trail:'.length) : null;
+  return stepIndex(id) >= 0 ? id : null;
+};
+
 export default function App() {
-  const [screen, setScreen] = useState('home'); // 'home', 'character', 'parent', 'log', 'challenge' or a mode id
+  const [screen, setScreen] = useState('home'); // 'home', 'character', 'parent', 'log', 'challenge', 'trail', 'trail:<step>' or a mode id
   const [streak, setStreak] = useState(0);
+  const [walkNumber, setWalkNumber] = useState(0);
   const [starBursts, setStarBursts] = useState(0);
   const [soundOn, setSoundOn] = useLocalStorage('mathGame_soundOn', true);
   const [readAloudOn, setReadAloudOn] = useLocalStorage('mathGame_readAloudOn', false);
   const [characterId, setCharacterId] = useLocalStorage('mathGame_character', 'all');
   const {
-    heroes, answers, progressOf, saveSettings, recordAttempt, logAnswer, recordChallenge, saveSession, restore,
+    heroes, answers, progressOf, saveSettings, recordAttempt, logAnswer, recordChallenge, recordWalk, saveSession, restore,
   } = useStats();
   const session = useRef(null);
   const isGoingBack = useRef(false);
@@ -50,6 +60,8 @@ export default function App() {
     }
     if (nextScreen === 'challenge' || MODES.some((mode) => mode.id === nextScreen)) {
       session.current = { problems: 0, correct: 0, modes: [nextScreen], startedAt: Date.now() };
+    } else if (trailStepOf(nextScreen)) {
+      session.current = { problems: 0, correct: 0, modes: [TRAIL.id], startedAt: Date.now() };
     }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     setScreen(nextScreen);
@@ -59,6 +71,12 @@ export default function App() {
   // game instead of closing the app
   const open = (nextScreen) => {
     history.pushState({ screen: nextScreen }, '');
+    show(nextScreen);
+  };
+
+  /** Show a screen in place of this one, so Back skips this one. */
+  const openInstead = (nextScreen) => {
+    history.replaceState({ screen: nextScreen }, '');
     show(nextScreen);
   };
 
@@ -92,7 +110,7 @@ export default function App() {
     const starEarned = isCorrect && newStreak % STAR_EVERY === 0;
     setStreak(newStreak);
     saveAnswer(answer);
-    recordAttempt(character.id, screen, isCorrect, newStreak, starEarned);
+    recordAttempt(character.id, answer.mode.id, isCorrect, newStreak, starEarned);
 
     if (starEarned) setStarBursts((n) => n + 1);
     if (!isCorrect) playSound(playWrongSound);
@@ -159,6 +177,28 @@ export default function App() {
           onFinish={handleChallengeFinish}
           onTap={() => playSound(playTapSound)}
           onHome={goBack}
+          speak={speak}
+        />
+      );
+    }
+    if (screen === TRAIL.id) {
+      return <NumberTrail progress={progress} onOpenStep={(id) => open(`trail:${id}`)} onHome={goBack} />;
+    }
+    const stepId = trailStepOf(screen);
+    if (stepId) {
+      return (
+        <TrailWalk
+          key={`${stepId}:${walkNumber}`}
+          stepId={stepId}
+          progress={progress}
+          streak={streak}
+          onAnswer={(answer) => handleAnswer({ ...answer, mode: TRAIL, level: stepId })}
+          onRetry={(isCorrect) => playSound(isCorrect ? playCorrectSound : playWrongSound)}
+          onTap={() => playSound(playTapSound)}
+          onFinish={(score) => { recordWalk(character.id, stepId, score); playSound(playStarSound); }}
+          onAgain={() => setWalkNumber(walkNumber + 1)}
+          onOpenStep={(id) => openInstead(`trail:${id}`)}
+          onBack={goBack}
           speak={speak}
         />
       );

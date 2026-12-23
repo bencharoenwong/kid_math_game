@@ -20,6 +20,8 @@ GitHub runs both on every pull request and before each deploy.
 - `src/modes.jsx` - the list of games. Each entry holds its label, colors, question generator, repeat key, question view, speech and solution text. Add or change a game here.
 - `src/App.jsx` - which screen is showing, streak, sounds, speech and session tracking.
 - `src/components/Play.jsx` - plays any mode: question, input, feedback, next.
+- `src/data/trail.js` - the Number Trail: 22 small steps in order, their question generators, and the rules for passing one.
+- `src/components/NumberTrail.jsx`, `TrailWalk.jsx`, `TrailPicture.jsx` - the list of steps, one walk of ten questions, and its pictures.
 - `src/components/Challenge.jsx` - one-minute rounds: how many right in 60 seconds.
 - `src/components/AnswerPanel.jsx` - question plus number pad or choices, shared by Play and Challenge.
 - `src/components/AnswerLog.jsx` - for parents: every answer with its time, filtered by hero.
@@ -34,11 +36,19 @@ GitHub runs both on every pull request and before each deploy.
 
 ## Rules
 
-- Keep mode ids and `mathGame_*` keys unchanged, or saved progress is lost.
+- Write all questions from scratch. Never copy worksheets or sequences from Kumon or any other publisher.
+- Keep mode ids, trail step ids and `mathGame_*` keys unchanged, or saved progress is lost.
 - Every game must fit without scrolling at 360x640 and 390x664, the space phone browsers leave on a small Samsung and an iPhone 12. Use `Page` (it uses `h-dvh`), not `min-h-screen`.
 - Change screens with `open` and `goBack` in `App.jsx`, which use browser history so Android's Back button works.
 - Buttons are at least 44px tall. The `sideways:` variant is for phones held in landscape.
 - Tailwind only finds class names written out in full, so don't build them from pieces.
+
+## Number Trail
+
+- A walk is ten questions; two review the four steps before. No timer is shown, but answer times go in the parent log like any other.
+- A step new to a hero starts with a worked example. A miss or the Clue button shows a hint. A missed question comes back at the end.
+- Two walks in a row with 9 of 10 right first time, without a clue, pass a step. Any step can be opened. The hero's starting level sets the first suggested step.
+- It earns points and stars like the other games, saved under the mode id `trail`. They don't change any other game's level.
 
 ## Gamification
 

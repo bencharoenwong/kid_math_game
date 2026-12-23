@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { TRAIL_STEPS, getTrail, stepIndex } from '../data/trail';
 import { getLevel, getModeStats, localDate, percent } from '../hooks/useStats';
-import { BADGES, LEVEL_OPTIONS, MODES } from '../modes';
+import { ALL_GAMES, BADGES, LEVEL_OPTIONS, TRAIL } from '../modes';
 import { saveFile } from '../utils/saveFile';
 import { formatSeconds, formatWhen } from './AnswerLog';
 import Backup from './Backup';
@@ -13,9 +14,15 @@ function formatTime(totalSeconds = 0) {
   return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
 }
 
+/** Where a hero is on the Number Trail, such as "step 9 of 22, Add up to 10". */
+function trailPlace(progress) {
+  const index = stepIndex(getTrail(progress).current);
+  return `step ${index + 1} of ${TRAIL_STEPS.length}, ${TRAIL_STEPS[index].label}`;
+}
+
 function buildReport(hero, progress, answers) {
   const { stats, sessions } = progress;
-  const modeLines = MODES.map(({ id, label }) => {
+  const modeLines = ALL_GAMES.map(({ id, label }) => {
     const { correct, attempted, stars } = getModeStats(progress, id);
     return `${label}: ${correct}/${attempted} (${percent(correct, attempted)}%) - ${stars} stars`;
   });
@@ -42,6 +49,7 @@ function buildReport(hero, progress, answers) {
     'BY GAME MODE',
     '------------',
     ...modeLines,
+    `Number Trail is at ${trailPlace(progress)}`,
     '',
     'RECENT SESSIONS',
     '---------------',
@@ -104,23 +112,24 @@ export default function ParentDashboard({
           <h2 className="font-bold text-green-400">By Game Mode</h2>
           <span className="text-xs text-gray-300">🥉 easy 🥈 medium 🥇 hard</span>
         </div>
-        {MODES.map(({ id, label, theme }) => {
+        {ALL_GAMES.map(({ id, label, theme }) => {
           const { correct, attempted } = getModeStats(progress, id);
           return (
             <div key={id} className="flex justify-between py-1 border-b border-gray-700 last:border-b-0">
-              <span className={`font-medium ${theme.stat}`}>{BADGES[getLevel(progress, id)]} {label}</span>
+              <span className={`font-medium ${theme.stat}`}>{id === TRAIL.id ? TRAIL.icon : BADGES[getLevel(progress, id)]} {label}</span>
               <span className="text-sm text-gray-300">
                 {correct}/{attempted} <span className="text-gray-400">({percent(correct, attempted)}%)</span>
               </span>
             </div>
           );
         })}
+        <p className="text-sm text-gray-300 mt-2">Number Trail is at {trailPlace(progress)}.</p>
       </section>
 
       <section className="w-full bg-gray-800 rounded-2xl p-3 mt-3 border border-gray-700">
         <h2 className="font-bold text-green-400">Starting level</h2>
         <p className="text-sm text-gray-300 mb-2">
-          Games begin here for {hero.name} and get harder as they earn stars. Big Addition and Challenge have their own.
+          Games begin here for {hero.name} and get harder as they earn stars. It also sets the first Number Trail step. Big Addition and Challenge have their own.
         </p>
         <Segmented
           options={LEVEL_OPTIONS}

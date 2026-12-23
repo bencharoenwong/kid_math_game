@@ -1,3 +1,4 @@
+import { readTrail } from '../data/trail';
 import { INITIAL_STATS, LEVELS, NEW_HERO } from '../hooks/useStats';
 
 const APP = 'math-heroes';
@@ -29,6 +30,7 @@ const readHero = (saved) => ({
   ),
   sessions: list(saved.sessions).filter((s) => isDate(s.date) && isCount(s.problems) && isCount(s.correct)),
   challengeBests: Object.fromEntries(Object.entries(object(saved.challengeBests)).filter(([, best]) => isCount(best))),
+  trail: readTrail(saved.trail),
   ...pick(
     {
       startLevel: NEW_HERO.startLevel,

@@ -1,3 +1,4 @@
+import { finishWalk } from '../data/trail';
 import { readStored, useLocalStorage } from './useLocalStorage';
 
 export const INITIAL_STATS = {
@@ -20,6 +21,7 @@ export const NEW_HERO = {
   startLevel: 'easy', // set by a parent
   longAdditionLevel: 'easy',
   challengeLevel: 'easy',
+  trail: { current: null, steps: {} }, // Number Trail, read with getTrail
 };
 export const LEVELS = ['easy', 'medium', 'hard'];
 export const STAR_EVERY = 5; // correct answers in a row
@@ -152,6 +154,10 @@ export function useStats() {
     return isRecord;
   };
 
+  /** Save a finished Number Trail walk. */
+  const recordWalk = (heroId, stepId, score) =>
+    update(heroId, (progress) => ({ trail: finishWalk(progress, stepId, score) }));
+
   /** Called when a game ends: { problems, correct, modes, seconds } */
   const saveSession = (heroId, { seconds, ...session }) =>
     update(heroId, ({ stats, sessions }) => ({
@@ -169,6 +175,6 @@ export function useStats() {
   };
 
   return {
-    heroes, answers, progressOf, saveSettings, recordAttempt, logAnswer, recordChallenge, saveSession, restore,
+    heroes, answers, progressOf, saveSettings, recordAttempt, logAnswer, recordChallenge, recordWalk, saveSession, restore,
   };
 }

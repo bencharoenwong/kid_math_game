@@ -31,6 +31,7 @@ const raph = {
   ...withStars(7, { startLevel: 'medium', challengeBests: { 'addition:easy': 9 } }),
   stats: { ...NEW_HERO.stats, totalStars: 12, lastPlayed: '2026-12-23T10:00:00.000Z', lastPlayDate: '2026-12-23' },
   sessions: [{ date: '2026-12-23T10:00:00.000Z', problems: 5, correct: 4, modes: ['addition'] }],
+  trail: { current: 'add-10', steps: { 'add-5': { walks: 3, good: 2, passed: true } } },
 };
 const answer = {
   at: 1, hero: 'raph', mode: 'addition', level: 'easy', question: '1 + 2 = 3', given: 3, ok: true, ms: 900, challenge: false,
@@ -57,6 +58,7 @@ test('drops damaged values but keeps the rest', () => {
     modeStats: { addition: null, groups: { attempted: 3, correct: {}, stars: 1 } },
     sessions: [null, { date: 'bad' }, ...raph.sessions],
     startLevel: 'impossible',
+    trail: { current: 'gone', steps: { 'add-5': { walks: -1, good: 1, passed: 'yes' }, next: 4, other: {} } },
   };
   const { heroes, heroId, answers } = readBackup(
     createBackup({ heroId: 'nobody', heroes: { raph: damaged }, answers: [answer, null, { ...answer, question: {} }] }),
@@ -71,4 +73,5 @@ test('drops damaged values but keeps the rest', () => {
   });
   expect(heroes.raph.sessions).toEqual(raph.sessions);
   expect(heroes.raph.startLevel).toBe('easy');
+  expect(heroes.raph.trail).toEqual({ current: null, steps: { 'add-5': { walks: 0, good: 1, passed: false } } });
 });
