@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  TRAIL_STEPS, WALK_LENGTH, finishWalk, getTrail, makeWalk, trailSolution, walkResult,
+  TRAIL_STEPS, WALK_LENGTH, finishWalk, getTrail, makeExample, makeWalk, trailSolution, walkResult,
 } from '../../src/data/trail';
 import { NEW_HERO } from '../../src/hooks/useStats';
 
@@ -66,4 +66,11 @@ test('offers an easier step after a hard walk, and nothing past the end', () => 
   expect(walkResult('count-10', 3, { good: 0, passed: false }).next.id).toBe('count-5');
   expect(walkResult('count-5', 3, { good: 0, passed: false }).next).toBeUndefined();
   expect(walkResult('times', 10, { good: 2, passed: true }).next).toBeUndefined();
+});
+
+test('never opens a walk with the example just shown', () => {
+  for (let i = 0; i < 300; i++) {
+    const example = makeExample('count-5');
+    expect(makeWalk('count-5')[0].answer).not.toBe(example.answer);
+  }
 });

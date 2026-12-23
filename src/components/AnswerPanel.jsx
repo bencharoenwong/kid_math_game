@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NumberPad, QuestionAndPad } from './ui';
+import { NumberPad, Options, QuestionAndPad } from './ui';
 
 const MAX_DIGITS = 4;
 
@@ -12,18 +12,7 @@ export default function AnswerPanel({ mode, question, onTap, onAnswer, children 
   const { Question } = mode;
 
   const choices = question.options && (
-    <div className="flex justify-center gap-4 pb-6">
-      {question.options.map((option) => (
-        <button
-          key={option}
-          data-option
-          onClick={() => onAnswer(option)}
-          className="w-20 h-20 bg-orange-600 text-white text-3xl font-bold rounded-2xl shadow-lg active:scale-95 transition"
-        >
-          {option}
-        </button>
-      ))}
-    </div>
+    <Options options={question.options} color="bg-orange-600" onPick={onAnswer} />
   );
 
   const pad = (

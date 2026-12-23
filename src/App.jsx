@@ -195,7 +195,8 @@ export default function App() {
           onAnswer={(answer) => handleAnswer({ ...answer, mode: TRAIL, level: stepId })}
           onRetry={(isCorrect) => playSound(isCorrect ? playCorrectSound : playWrongSound)}
           onTap={() => playSound(playTapSound)}
-          onFinish={(score) => { recordWalk(character.id, stepId, score); playSound(playStarSound); }}
+          onScore={(score) => recordWalk(character.id, stepId, score)}
+          onFinish={() => playSound(playStarSound)}
           onAgain={() => setWalkNumber(walkNumber + 1)}
           onOpenStep={(id) => openInstead(`trail:${id}`)}
           onBack={goBack}

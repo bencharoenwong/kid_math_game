@@ -1,6 +1,6 @@
-import { TRAIL_STEPS, WALKS_TO_PASS, getTrail } from '../data/trail';
+import { TRAIL_STEPS, WALKS_TO_PASS, getTrail, stepIndex } from '../data/trail';
 import { TRAIL } from '../modes';
-import { GameHeader, Page } from './ui';
+import { BIG_BUTTON, GameHeader, Page } from './ui';
 
 /** Every step of the trail. Any step can be opened; the outlined one is suggested. */
 export default function NumberTrail({ progress, onOpenStep, onHome }) {
@@ -10,9 +10,9 @@ export default function NumberTrail({ progress, onOpenStep, onHome }) {
       <GameHeader title={TRAIL.label} onHome={onHome} />
       <button
         onClick={() => onOpenStep(current)}
-        className="w-full min-h-12 mb-2 rounded-2xl bg-green-700 active:bg-green-800 text-white text-lg font-bold shadow-xl"
+        className={`${BIG_BUTTON} mb-2 bg-green-700 active:bg-green-800 shadow-xl`}
       >
-        ▶ Go: {TRAIL_STEPS.find(({ id }) => id === current).label}
+        ▶ Go: {TRAIL_STEPS[stepIndex(current)].label}
       </button>
       <ol className="flex-1 w-full grid grid-cols-3 sideways:grid-cols-6 gap-1.5">
         {TRAIL_STEPS.map(({ id, label }, i) => {

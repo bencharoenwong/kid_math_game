@@ -1,5 +1,6 @@
 import { readTrail } from '../data/trail';
 import { INITIAL_STATS, LEVELS, NEW_HERO } from '../hooks/useStats';
+import { isObject } from './isObject';
 
 const APP = 'math-heroes';
 const VERSION = 1;
@@ -8,7 +9,6 @@ const VERSION = 1;
 export const createBackup = ({ heroId, heroes, answers }) =>
   JSON.stringify({ app: APP, version: VERSION, savedAt: Date.now(), heroId, heroes, answers });
 
-const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isCount = (value) => Number.isFinite(value) && value >= 0;
 const isDate = (value) => typeof value === 'string' && !Number.isNaN(Date.parse(value));
 const object = (value) => (isObject(value) ? value : {});
