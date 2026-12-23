@@ -71,15 +71,15 @@ export default function ParentDashboard({ stats, sessions, answers, getModeStats
   return (
     <Page className="from-gray-900 to-gray-900">
       <div className="w-full flex justify-between items-center mb-3">
-        <button onClick={onBack} className="bg-gray-700 text-white px-4 py-2 rounded-full font-bold">← Back</button>
-        <h2 className="text-xl font-bold text-green-400">Progress</h2>
-        <button onClick={exportReport} className="bg-blue-600 text-white px-3 py-2 rounded-full text-sm font-bold">
+        <button onClick={onBack} className="bg-gray-700 text-white px-4 min-h-11 rounded-full font-bold">← Back</button>
+        <h1 className="text-xl font-bold text-green-400">Progress</h1>
+        <button onClick={exportReport} className="bg-blue-600 text-white px-3 min-h-11 rounded-full text-sm font-bold">
           📥 Export
         </button>
       </div>
 
       <section className="w-full bg-gray-800 rounded-2xl p-3 mb-3 border border-gray-700">
-        <h3 className="font-bold text-green-400 mb-2">Overall Stats</h3>
+        <h2 className="font-bold text-green-400 mb-2">Overall Stats</h2>
         <div className="grid grid-cols-3 gap-2 text-center">
           {tiles.map(([label, value, color]) => (
             <div key={label} className="bg-gray-700/50 p-2 rounded-xl">
@@ -91,11 +91,14 @@ export default function ParentDashboard({ stats, sessions, answers, getModeStats
       </section>
 
       <section className="w-full bg-gray-800 rounded-2xl p-3 border border-gray-700">
-        <h3 className="font-bold text-green-400 mb-1">By Game Mode</h3>
+        <div className="flex justify-between items-center mb-1">
+          <h2 className="font-bold text-green-400">By Game Mode</h2>
+          <span className="text-xs text-gray-300">🥉 easy 🥈 medium 🥇 hard</span>
+        </div>
         {MODES.map(({ id, label, theme }) => {
           const { correct, attempted } = getModeStats(id);
           return (
-            <div key={id} className="flex justify-between py-1.5 border-b border-gray-700 last:border-b-0">
+            <div key={id} className="flex justify-between py-1 border-b border-gray-700 last:border-b-0">
               <span className={`font-medium ${theme.stat}`}>{BADGES[levelOf(id)]} {label}</span>
               <span className="text-sm text-gray-300">
                 {correct}/{attempted} <span className="text-gray-400">({percent(correct, attempted)}%)</span>
@@ -105,7 +108,7 @@ export default function ParentDashboard({ stats, sessions, answers, getModeStats
         })}
       </section>
 
-      <button onClick={onOpenLog} className="w-full mt-3 bg-green-700 text-white py-2 rounded-full font-bold">
+      <button onClick={onOpenLog} className="w-full mt-3 bg-green-700 text-white min-h-11 rounded-full font-bold">
         📝 Answer log and times
       </button>
     </Page>

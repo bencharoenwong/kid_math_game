@@ -18,7 +18,7 @@ Commands: `npm run dev`, `npm run build`, `npm run preview`. There is no test su
 - `src/components/AnswerLog.jsx` - for parents: every answer with its time, filtered by hero.
 - `src/components/questions.jsx` - the picture for each kind of question.
 - `src/components/LongAddition.jsx` - Big Addition: 3-digit column addition with carrying.
-- `src/components/ui.jsx` - shared `Page`, `GameHeader`, `Pill`, `Segmented`, `NumberPad` and `Feedback`.
+- `src/components/ui.jsx` - shared `Page`, `GameHeader`, `QuestionAndPad`, `Pill`, `Segmented`, `NumberPad` and `Feedback`.
 - `src/data/` - question generators and their `easy`/`medium`/`hard` ranges.
 - `src/utils/random.js` - `generateFresh` prevents repeated questions. Always generate through it.
 - `src/hooks/useStopwatch.js` - answer timing; pauses while the app is in the background.
@@ -28,6 +28,8 @@ Commands: `npm run dev`, `npm run build`, `npm run preview`. There is no test su
 
 - Keep mode ids and `mathGame_*` keys unchanged, or saved progress is lost.
 - Every game must fit without scrolling at 360x640 and 390x664, the space phone browsers leave on a small Samsung and an iPhone 12. Use `Page` (it uses `h-dvh`), not `min-h-screen`.
+- Change screens with `open` and `goBack` in `App.jsx`, which use browser history so Android's Back button works.
+- Buttons are at least 44px tall. The `sideways:` variant is for phones held in landscape.
 - Tailwind only finds class names written out in full, so don't build them from pieces.
 
 ## Gamification

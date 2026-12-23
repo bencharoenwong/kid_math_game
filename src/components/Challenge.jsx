@@ -89,7 +89,7 @@ const Round = ({ mode, level, onAnswer, onTap, onFinish, speak }) => {
       </div>
       <AnswerPanel key={score.attempted + (isShowingWrong ? -1 : 0)} {...{ mode, question, onTap }} onAnswer={answer}>
         {isShowingWrong && (
-          <div className="w-full p-6 rounded-2xl text-center bg-red-100">
+          <div className="w-full p-6 rounded-2xl text-center bg-red-100" role="status">
             <p className="text-lg font-bold text-red-700">Not quite!</p>
             <p className="text-2xl font-bold text-gray-700">{mode.solution(question)}</p>
           </div>
@@ -126,12 +126,12 @@ export default function Challenge({ heroName, getBest, onAnswer, onFinish, onTap
         <p className="text-sm text-gray-600">Playing as {heroName}. Pick a game to start!</p>
       </div>
       <Segmented options={LEVELS} value={level} onChange={setLevel} />
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 sideways:grid-cols-3 gap-2.5">
         {CHALLENGE_MODES.map((option) => (
           <button
             key={option.id}
             onClick={() => start(option)}
-            className={`bg-gradient-to-br p-2 rounded-3xl shadow-lg active:scale-95 transition border-4 text-white ${option.theme.tile}`}
+            className={`bg-gradient-to-br p-2 rounded-3xl shadow-lg active:scale-95 transition border-4 text-white sideways:py-0 ${option.theme.tile}`}
           >
             <div className="text-3xl">{option.icon}</div>
             <div className="font-bold">{option.label}</div>
@@ -164,9 +164,7 @@ export default function Challenge({ heroName, getBest, onAnswer, onFinish, onTap
 
   return (
     <Page className="from-indigo-600 to-indigo-800">
-      <GameHeader title={phase === 'setup' ? 'Challenge' : mode.label} onHome={onHome}>
-        <Pill icon="⏱️" color="purple">1 min</Pill>
-      </GameHeader>
+      <GameHeader title={phase === 'setup' ? 'Challenge' : mode.label} onHome={onHome} />
       <div className="flex-1 w-full bg-white rounded-3xl shadow-xl p-3 flex flex-col items-center gap-2">
         {phase === 'setup' && renderSetup()}
         {phase === 'countdown' && <Countdown onDone={() => setPhase('round')} />}

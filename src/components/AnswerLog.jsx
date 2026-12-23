@@ -33,8 +33,8 @@ export default function AnswerLog({ answers, onBack }) {
   return (
     <Page className="from-gray-900 to-gray-900">
       <div className="w-full flex items-center mb-3">
-        <button onClick={onBack} className="bg-gray-700 text-white px-4 py-2 rounded-full font-bold">← Back</button>
-        <h2 className="flex-1 text-center pr-20 text-xl font-bold text-green-400">Answer Log</h2>
+        <button onClick={onBack} className="bg-gray-700 text-white px-4 min-h-11 rounded-full font-bold">← Back</button>
+        <h1 className="flex-1 text-center pr-20 text-xl font-bold text-green-400">Answer Log</h1>
       </div>
 
       {heroes.length > 1 && (
@@ -44,7 +44,7 @@ export default function AnswerLog({ answers, onBack }) {
               key={id}
               aria-pressed={id === heroId}
               onClick={() => setHeroId(id)}
-              className={`px-3 py-1.5 rounded-full text-sm ${id === heroId ? 'bg-green-700 text-white' : 'bg-gray-700 text-gray-200'}`}
+              className={`px-3 min-h-11 rounded-full text-sm ${id === heroId ? 'bg-green-700 text-white' : 'bg-gray-700 text-gray-200'}`}
             >
               {emoji} {name}
             </button>
@@ -56,7 +56,7 @@ export default function AnswerLog({ answers, onBack }) {
 
       {summaries.length > 0 && (
         <section className="w-full bg-gray-800 rounded-2xl p-3 mb-3 border border-gray-700">
-          <h3 className="font-bold text-green-400">Typical time per answer</h3>
+          <h2 className="font-bold text-green-400">Typical time per answer</h2>
           {summaries.map(({ id, label, theme, correct, attempted, typicalMs }) => (
             <div key={id} className="flex justify-between py-1.5 border-b border-gray-700 last:border-b-0">
               <span className={`font-medium ${theme.stat}`}>{label}</span>
@@ -71,7 +71,7 @@ export default function AnswerLog({ answers, onBack }) {
 
       {shown.length > 0 && (
         <section className="w-full bg-gray-800 rounded-2xl p-3 border border-gray-700">
-          <h3 className="font-bold text-green-400">Latest answers</h3>
+          <h2 className="font-bold text-green-400">Latest answers</h2>
           {shown.slice(0, MAX_SHOWN).map(({ at, question, given, ok, ms, challenge }, i) => (
             <div key={i} className="flex justify-between gap-2 py-1.5 border-b border-gray-700 last:border-b-0">
               <div>

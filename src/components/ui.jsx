@@ -1,10 +1,10 @@
 /** Exactly the visible screen height; scrolls only if a screen is too small to fit. */
 export const Page = ({ className = '', children }) => (
-  <div className={`h-dvh overflow-y-auto no-select bg-gradient-to-b ${className}`}>
-    <div className="min-h-full w-full max-w-md mx-auto p-3 flex flex-col items-center">
+  <main className={`h-dvh overflow-y-auto no-select bg-gradient-to-b ${className}`}>
+    <div className="min-h-full w-full max-w-md sideways:max-w-3xl mx-auto p-3 flex flex-col items-center">
       {children}
     </div>
-  </div>
+  </main>
 );
 
 const PILL_COLORS = {
@@ -22,12 +22,20 @@ export const Pill = ({ icon, color, children }) => (
 );
 
 export const GameHeader = ({ title, onHome, children }) => (
-  <div className="w-full flex justify-between items-center mb-2">
-    <button aria-label="Home" onClick={onHome} className="bg-black/20 active:bg-black/40 px-4 py-2 rounded-full text-xl">
+  <div className="w-full grid grid-cols-[1fr_auto_1fr] items-center mb-2">
+    <button aria-label="Home" onClick={onHome} className="justify-self-start bg-black/20 active:bg-black/40 px-4 py-2 rounded-full text-xl">
       🏠
     </button>
-    <h2 className="text-xl font-bold text-white">{title}</h2>
-    <div className="flex gap-1">{children}</div>
+    <h1 className="text-xl font-bold text-white">{title}</h1>
+    <div className="flex gap-1 justify-self-end">{children}</div>
+  </div>
+);
+
+/** The question above the number pad, or beside it when the phone is sideways. */
+export const QuestionAndPad = ({ question, pad }) => (
+  <div className="flex-1 w-full flex flex-col sideways:flex-row gap-2">
+    <div className="flex-1 flex flex-col items-center gap-2">{question}</div>
+    <div className="sideways:flex-1 flex items-center justify-center">{pad}</div>
   </div>
 );
 
@@ -39,7 +47,7 @@ export const Segmented = ({ options, value, onChange }) => (
         key={option.value}
         aria-pressed={option.value === value}
         onClick={() => option.value !== value && onChange(option.value)}
-        className={`py-1.5 rounded-full text-sm font-bold ${
+        className={`min-h-11 sideways:min-h-8 rounded-full text-sm font-bold ${
           option.value === value ? 'bg-gray-800 text-white' : 'text-gray-600'
         }`}
       >
@@ -92,7 +100,7 @@ const FEEDBACK = {
 export const Feedback = ({ result, solution, starEarned, onNext }) => {
   const { icon, title, box, text } = FEEDBACK[result];
   return (
-    <div className={`w-full p-4 rounded-2xl text-center ${box}`}>
+    <div className={`w-full p-4 rounded-2xl text-center ${box}`} role="status">
       <p className="text-4xl">{icon}</p>
       <p className={`text-2xl font-bold ${text}`}>{title}</p>
       <p className="text-xl font-bold text-gray-700 mt-1">{solution}</p>

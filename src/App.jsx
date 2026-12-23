@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AnswerLog from './components/AnswerLog';
 import Challenge from './components/Challenge';
 import CharacterSelect, { CHARACTERS } from './components/CharacterSelect';
@@ -15,8 +15,8 @@ export default function App() {
   const [screen, setScreen] = useState('home'); // 'home', 'character', 'parent', 'log', 'challenge' or a mode id
   const [streak, setStreak] = useState(0);
   const [starBursts, setStarBursts] = useState(0);
-  const [soundOn, setSoundOn] = useState(true);
-  const [readAloudOn, setReadAloudOn] = useState(false);
+  const [soundOn, setSoundOn] = useLocalStorage('mathGame_soundOn', true);
+  const [readAloudOn, setReadAloudOn] = useLocalStorage('mathGame_readAloudOn', false);
   const [characterId, setCharacterId] = useLocalStorage('mathGame_character', 'all');
   const [longAdditionLevel, setLongAdditionLevel] = useLocalStorage('mathGame_longAdditionLevel', 'easy');
   const {
@@ -24,6 +24,7 @@ export default function App() {
     getChallengeBest, recordChallenge,
   } = useStats();
   const session = useRef(null);
+  const isGoingBack = useRef(false);
   const character = CHARACTERS.find(({ id }) => id === characterId) || CHARACTERS[0];
 
   // Big Addition's level is picked by hand; the others go up with stars
@@ -42,21 +43,41 @@ export default function App() {
     speechSynthesis.speak(utterance);
   };
 
-  const open = (nextScreen) => {
-    if (nextScreen === 'challenge' || MODES.some((mode) => mode.id === nextScreen)) {
-      session.current = { problems: 0, correct: 0, modes: [nextScreen], startedAt: Date.now() };
-    }
-    setScreen(nextScreen);
-  };
-
-  const goHome = () => {
+  /** Finish any game being played, then show another screen. */
+  const show = (nextScreen) => {
     if (session.current) {
       const { startedAt, ...played } = session.current;
       saveSession({ ...played, seconds: Math.floor((Date.now() - startedAt) / 1000) });
       session.current = null;
     }
-    setScreen('home');
+    if (nextScreen === 'challenge' || MODES.some((mode) => mode.id === nextScreen)) {
+      session.current = { problems: 0, correct: 0, modes: [nextScreen], startedAt: Date.now() };
+    }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    setScreen(nextScreen);
   };
+
+  // Screens go in the browser history so the phone's own Back button leaves a
+  // game instead of closing the app
+  const open = (nextScreen) => {
+    history.pushState({ screen: nextScreen }, '');
+    show(nextScreen);
+  };
+
+  const goBack = () => {
+    if (isGoingBack.current) return; // a double tap would go back twice
+    isGoingBack.current = true;
+    history.back();
+  };
+
+  useEffect(() => {
+    const onPopState = (event) => {
+      isGoingBack.current = false;
+      show(event.state?.screen ?? 'home');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  });
 
   /** Count and log one answer from any game or challenge. */
   const saveAnswer = ({ mode, level, question, given, isCorrect, ms, challenge = false }) => {
@@ -100,8 +121,8 @@ export default function App() {
       return (
         <CharacterSelect
           selectedId={characterId}
-          onSelect={(id) => { setCharacterId(id); goHome(); }}
-          onBack={goHome}
+          onSelect={(id) => { setCharacterId(id); goBack(); }}
+          onBack={goBack}
         />
       );
     }
@@ -109,13 +130,13 @@ export default function App() {
       return (
         <ParentDashboard
           {...{ stats, sessions, answers, getModeStats, levelOf }}
-          onOpenLog={() => setScreen('log')}
-          onBack={goHome}
+          onOpenLog={() => open('log')}
+          onBack={goBack}
         />
       );
     }
     if (screen === 'log') {
-      return <AnswerLog answers={answers} onBack={() => setScreen('parent')} />;
+      return <AnswerLog answers={answers} onBack={goBack} />;
     }
     if (screen === 'challenge') {
       return (
@@ -125,7 +146,7 @@ export default function App() {
           onAnswer={handleChallengeAnswer}
           onFinish={handleChallengeFinish}
           onTap={() => playSound(playTapSound)}
-          onHome={goHome}
+          onHome={goBack}
           speak={speak}
         />
       );
@@ -142,7 +163,7 @@ export default function App() {
           onAnswer={(answer) => handleAnswer({ ...answer, mode, level: levelOf(mode.id) })}
           onRetry={(isCorrect) => playSound(isCorrect ? playCorrectSound : playWrongSound)}
           onTap={() => playSound(playTapSound)}
-          onHome={goHome}
+          onHome={goBack}
           speak={speak}
         />
       );

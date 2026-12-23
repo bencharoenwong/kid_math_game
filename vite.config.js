@@ -8,22 +8,18 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['star.svg', 'icon.svg'],
+      includeAssets: ['star.svg', 'icon-180.png'],
       manifest: {
-        name: 'Math Adventure',
-        short_name: 'Math Game',
+        name: 'Math Heroes',
+        short_name: 'Math Heroes',
         description: 'Fun math games for kids - addition, subtraction, patterns, and more!',
-        theme_color: '#7dd3fc',
-        background_color: '#7dd3fc',
+        theme_color: '#1f2937',
+        background_color: '#1f2937',
         display: 'standalone',
         orientation: 'portrait',
         icons: [
-          {
-            src: 'icon.svg',
-            sizes: '192x192 512x512',
-            type: 'image/svg+xml',
-            purpose: 'any maskable'
-          }
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
         ]
       },
       workbox: {
