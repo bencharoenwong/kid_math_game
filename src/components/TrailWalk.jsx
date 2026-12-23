@@ -146,7 +146,7 @@ export default function TrailWalk({
                 {question.show && <TrailPicture picture={question.show} />}
                 {showHint && <TrailPicture picture={question.hint} />}
               </div>
-              {tries === 1 && !result && <p role="status" className="font-bold text-red-700">✗ Not yet. Use the clue and try again.</p>}
+              {tries === 1 && !result && <p role="status" className="font-bold text-red-700">✗ Not yet. Try again!</p>}
               {!showHint && (
                 <button onClick={() => { onTap(); setHasClue(true); }} className="min-h-11 px-5 rounded-full bg-gray-200 text-gray-800 font-bold">
                   💡 Clue

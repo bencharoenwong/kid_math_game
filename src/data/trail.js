@@ -26,7 +26,7 @@ const count = (min, max) => () => {
     text: 'How many turtles?',
     answer: n,
     show: dots([n]),
-    hint: words(n > 10 ? 'The full box is 10. Count on from 10.' : 'Touch each turtle once and count out loud.'),
+    hint: words(n > 10 ? 'The full box is 10. Count on!' : 'Touch each one and count.'),
   };
 };
 
@@ -127,7 +127,7 @@ export const TRAIL_STEPS = [
         text: `${tens} ${tens === 1 ? 'ten' : 'tens'}, ${ones} ${ones === 1 ? 'one' : 'ones'} = ?`,
         answer: n,
         show: blocks(n),
-        hint: words(tens === 1 ? 'The tall stick is 10. Count on from 10.' : `Count the tall sticks by tens: 10, 20… Then add ${ones}.`),
+        hint: words(tens === 1 ? 'The tall stick is 10. Count on!' : `Count the tall sticks by tens: 10, 20… Then add ${ones}.`),
       };
     },
   },
