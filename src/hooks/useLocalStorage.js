@@ -1,11 +1,7 @@
 import { useState, useEffect } from 'react';
 
-/**
- * Custom hook for persisting state in localStorage
- * Works offline - all data stays on device
- */
+/** Like useState, but saved on the device between visits. */
 export function useLocalStorage(key, initialValue) {
-  // Initialize state from localStorage or use initial value
   const [value, setValue] = useState(() => {
     try {
       const stored = localStorage.getItem(key);
@@ -16,7 +12,6 @@ export function useLocalStorage(key, initialValue) {
     }
   });
 
-  // Persist to localStorage whenever value changes
   useEffect(() => {
     try {
       localStorage.setItem(key, JSON.stringify(value));
@@ -26,18 +21,4 @@ export function useLocalStorage(key, initialValue) {
   }, [key, value]);
 
   return [value, setValue];
-}
-
-/**
- * Clear all game data from localStorage
- */
-export function clearGameData() {
-  const keysToRemove = ['mathGame_stats', 'mathGame_modeStats', 'mathGame_sessions'];
-  keysToRemove.forEach(key => {
-    try {
-      localStorage.removeItem(key);
-    } catch (error) {
-      console.warn(`Error removing localStorage key "${key}":`, error);
-    }
-  });
 }

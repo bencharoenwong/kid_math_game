@@ -1,54 +1,27 @@
-import React, { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { pickRandom } from '../utils/random';
 
-/**
- * Simple confetti animation component
- * Renders falling colored pieces when triggered
- */
-export function Confetti({ active, duration = 2000 }) {
-  const [particles, setParticles] = useState([]);
+const COLORS = ['#ef4444', '#3b82f6', '#a855f7', '#f97316', '#22c55e', '#eab308'];
 
-  useEffect(() => {
-    if (active) {
-      // Generate confetti particles
-      const colors = ['#ef4444', '#3b82f6', '#a855f7', '#f97316', '#22c55e', '#eab308'];
-      const newParticles = Array.from({ length: 50 }, (_, i) => ({
-        id: i,
-        x: Math.random() * 100,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        delay: Math.random() * 0.5,
-        size: Math.random() * 8 + 4,
-        rotation: Math.random() * 360,
-      }));
-      setParticles(newParticles);
+const makePiece = () => {
+  const size = Math.random() * 8 + 4;
+  return {
+    left: `${Math.random() * 100}%`,
+    top: '-20px',
+    width: size,
+    height: size,
+    backgroundColor: pickRandom(COLORS),
+    borderRadius: pickRandom(['50%', '2px']),
+    animationDelay: `${Math.random() * 0.5}s`,
+  };
+};
 
-      // Clear after duration
-      const timer = setTimeout(() => setParticles([]), duration);
-      return () => clearTimeout(timer);
-    }
-  }, [active, duration]);
-
-  if (particles.length === 0) return null;
-
+/** One burst of confetti. Give it a new `key` to play it again. */
+export default function Confetti() {
+  const [pieces] = useState(() => Array.from({ length: 50 }, makePiece));
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-50">
-      {particles.map((p) => (
-        <div
-          key={p.id}
-          className="absolute animate-confetti"
-          style={{
-            left: `${p.x}%`,
-            top: '-20px',
-            width: p.size,
-            height: p.size,
-            backgroundColor: p.color,
-            borderRadius: Math.random() > 0.5 ? '50%' : '2px',
-            animationDelay: `${p.delay}s`,
-            transform: `rotate(${p.rotation}deg)`,
-          }}
-        />
-      ))}
+      {pieces.map((style, i) => <div key={i} className="absolute animate-confetti" style={style} />)}
     </div>
   );
 }
-
-export default Confetti;

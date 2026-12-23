@@ -1,129 +1,94 @@
-/**
- * Arithmetic problem configuration with difficulty progression
- * Easy: sums/differences up to 10
- * Medium: sums/differences up to 20
- * Hard: sums/differences up to 50
- */
+import { randomInt, pickRandom } from '../utils/random';
 
-const ARITHMETIC_CONFIG = {
-  addition: {
-    easy: { minA: 1, maxA: 10, minB: 1, maxB: 10, maxSum: 10 },
-    medium: { minA: 1, maxA: 15, minB: 1, maxB: 15, maxSum: 20 },
-    hard: { minA: 5, maxA: 30, minB: 5, maxB: 30, maxSum: 50 },
-  },
-  subtraction: {
-    easy: { minA: 5, maxA: 10, minResult: 0 },
-    medium: { minA: 10, maxA: 20, minResult: 0 },
-    hard: { minA: 15, maxA: 50, minResult: 0 },
-  },
+// Every generator takes a level: 'easy', 'medium' or 'hard'.
+
+const ADDITION = {
+  easy: { min: 1, max: 9, maxSum: 10 },
+  medium: { min: 1, max: 15, maxSum: 20 },
+  hard: { min: 5, max: 30, maxSum: 50 },
 };
 
-/**
- * Generate an addition problem
- * @param {string} difficulty - 'easy', 'medium', or 'hard'
- * @returns {object} Addition problem
- */
-export function generateAdditionProblem(difficulty = 'easy') {
-  const config = ARITHMETIC_CONFIG.addition[difficulty] || ARITHMETIC_CONFIG.addition.easy;
-
+export function generateAddition(level) {
+  const { min, max, maxSum } = ADDITION[level];
   let a, b;
   do {
-    a = Math.floor(Math.random() * (config.maxA - config.minA + 1)) + config.minA;
-    b = Math.floor(Math.random() * (config.maxB - config.minB + 1)) + config.minB;
-  } while (a + b > config.maxSum);
-
-  return {
-    type: 'addition',
-    a,
-    b,
-    answer: a + b,
-    symbol: '+',
-    difficulty,
-  };
+    a = randomInt(min, max);
+    b = randomInt(min, max);
+  } while (a + b > maxSum);
+  return { a, b, answer: a + b };
 }
 
-/**
- * Generate a subtraction problem
- * @param {string} difficulty - 'easy', 'medium', or 'hard'
- * @returns {object} Subtraction problem
- */
-export function generateSubtractionProblem(difficulty = 'easy') {
-  const config = ARITHMETIC_CONFIG.subtraction[difficulty] || ARITHMETIC_CONFIG.subtraction.easy;
+const SUBTRACTION = {
+  easy: [5, 10],
+  medium: [10, 20],
+  hard: [15, 50],
+};
 
-  // Ensure a >= b so result is non-negative
-  const a = Math.floor(Math.random() * (config.maxA - config.minA + 1)) + config.minA;
-  const maxB = Math.min(a - config.minResult, a); // Ensure result >= minResult
-  const b = Math.floor(Math.random() * maxB) + 1;
-
-  return {
-    type: 'subtraction',
-    a,
-    b,
-    answer: a - b,
-    symbol: '-',
-    difficulty,
-  };
+export function generateSubtraction(level) {
+  const a = randomInt(...SUBTRACTION[level]);
+  const b = randomInt(1, a);
+  return { a, b, answer: a - b };
 }
 
-/**
- * Generate a groups (pre-multiplication) problem
- * @param {string} difficulty - 'easy', 'medium', or 'hard'
- * @returns {object} Groups problem
- */
-export function generateGroupsProblem(difficulty = 'easy') {
-  let groups, perGroup;
+// How many times you carry (regroup) at each level
+const LONG_ADDITION_CARRIES = { easy: 0, medium: 1, hard: 2 };
 
-  if (difficulty === 'easy') {
-    // 2-3 groups, 2-4 per group (totals up to 12)
-    groups = Math.floor(Math.random() * 2) + 2; // 2-3
-    perGroup = Math.floor(Math.random() * 3) + 2; // 2-4
-  } else if (difficulty === 'medium') {
-    // 2-4 groups, 2-5 per group (totals up to 20)
-    groups = Math.floor(Math.random() * 3) + 2; // 2-4
-    perGroup = Math.floor(Math.random() * 4) + 2; // 2-5
-  } else {
-    // 2-6 groups, 2-6 per group (totals up to 36)
-    groups = Math.floor(Math.random() * 5) + 2; // 2-6
-    perGroup = Math.floor(Math.random() * 5) + 2; // 2-6
+/**
+ * Work out a column addition from the ones up.
+ * Each column: { a, b, carryIn, sum, digit, carryOut }
+ */
+export function getColumns(a, b) {
+  const columns = [];
+  let carryIn = 0;
+  for (let place = 1; place <= 100; place *= 10) {
+    const digitA = Math.floor(a / place) % 10;
+    const digitB = Math.floor(b / place) % 10;
+    const sum = digitA + digitB + carryIn;
+    const carryOut = sum >= 10 ? 1 : 0;
+    columns.push({ a: digitA, b: digitB, carryIn, sum, digit: sum % 10, carryOut });
+    carryIn = carryOut;
   }
-
-  return {
-    groups,
-    perGroup,
-    total: groups * perGroup,
-    difficulty,
-  };
+  return columns;
 }
 
-/**
- * Generate a multiplication problem
- * @param {string} difficulty - 'easy', 'medium', or 'hard'
- * @returns {object} Multiplication problem
- */
-export function generateMultiplicationProblem(difficulty = 'easy') {
+/** 3-digit + 3-digit, with the total kept to 3 digits. */
+export function generateLongAddition(level) {
   let a, b;
+  do {
+    a = randomInt(101, 898);
+    b = randomInt(101, 898);
+  } while (
+    a + b > 999 ||
+    getColumns(a, b).filter((c) => c.carryOut).length !== LONG_ADDITION_CARRIES[level]
+  );
+  return { a, b, answer: a + b };
+}
 
-  if (difficulty === 'easy') {
-    // 1-5 × 1-5 (focus on 2s, 5s, 10s)
-    const easyNumbers = [1, 2, 2, 5, 5, 10];
-    a = easyNumbers[Math.floor(Math.random() * easyNumbers.length)];
-    b = Math.floor(Math.random() * 5) + 1;
-  } else if (difficulty === 'medium') {
-    // 2-6 × 2-6
-    a = Math.floor(Math.random() * 5) + 2;
-    b = Math.floor(Math.random() * 5) + 2;
-  } else {
-    // 2-12 × 2-12 (full times tables)
-    a = Math.floor(Math.random() * 11) + 2;
-    b = Math.floor(Math.random() * 11) + 2;
-  }
+const GROUPS = {
+  easy: { maxGroups: 5, maxPerGroup: 5, maxTotal: 15 },
+  medium: { maxGroups: 5, maxPerGroup: 6, maxTotal: 20 },
+  hard: { maxGroups: 6, maxPerGroup: 6, maxTotal: 36 },
+};
+const GROUP_EMOJIS = ['🍕', '⭐', '🐢', '🥷', '🎯', '🍪', '🌟', '🏆'];
 
-  return {
-    type: 'multiplication',
-    a,
-    b,
-    answer: a * b,
-    symbol: '×',
-    difficulty,
-  };
+export function generateGroups(level) {
+  const { maxGroups, maxPerGroup, maxTotal } = GROUPS[level];
+  const a = randomInt(2, maxGroups);
+  const b = randomInt(2, Math.min(maxPerGroup, Math.floor(maxTotal / a)));
+  return { a, b, answer: a * b, emoji: pickRandom(GROUP_EMOJIS) };
+}
+
+const range = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => min + i);
+
+const MULTIPLICATION = {
+  easy: { tables: [2, 5, 10], times: range(1, 10) },
+  medium: { tables: range(2, 6), times: range(2, 10) },
+  hard: { tables: range(2, 12), times: range(2, 12) },
+};
+
+export function generateMultiplication(level) {
+  const { tables, times } = MULTIPLICATION[level];
+  const a = pickRandom(tables);
+  const b = pickRandom(times);
+  return { a, b, answer: a * b };
 }

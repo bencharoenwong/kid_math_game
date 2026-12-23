@@ -1,71 +1,19 @@
-/**
- * Skip counting configuration with difficulty progression
- * Easy: 2 only (start simple)
- * Medium: 2, 5, 10 (common skip counts)
- * Hard: 3, 4, 6, 7, 8, 9, 11, 12 (full multiplication prep)
- */
+import { randomInt, pickRandom } from '../utils/random';
 
-const SKIP_COUNT_CONFIG = {
-  easy: {
-    options: [2],
-    maxValue: 30,
-    sequenceLength: 6,
-  },
-  medium: {
-    options: [2, 5, 10],
-    maxValue: 50,
-    sequenceLength: 6,
-  },
-  hard: {
-    options: [3, 4, 6, 7, 8, 9, 11, 12],
-    maxValue: 72,
-    sequenceLength: 6,
-  },
+const SEQUENCE_LENGTH = 6;
+
+// `maxStart` is how many jumps from zero the sequence may begin at
+const SKIP_COUNT = {
+  easy: { steps: [2], maxStart: 5 },
+  medium: { steps: [2, 5, 10], maxStart: 4 },
+  hard: { steps: [3, 4, 6, 7, 8, 9, 11, 12], maxStart: 3 },
 };
 
-/**
- * Generate a skip counting problem
- * @param {string} difficulty - 'easy', 'medium', or 'hard'
- * @returns {object} Skip count problem with sequence and missing index
- */
-export function generateSkipCountProblem(difficulty = 'easy') {
-  const config = SKIP_COUNT_CONFIG[difficulty] || SKIP_COUNT_CONFIG.easy;
-  const by = config.options[Math.floor(Math.random() * config.options.length)];
-
-  // Determine starting point
-  // Easy: start at 0 or a small multiple
-  // Harder: can start at any reasonable point
-  let start;
-  if (difficulty === 'easy') {
-    start = Math.floor(Math.random() * 3) * by; // 0, by, or 2*by
-  } else {
-    start = Math.floor(Math.random() * 4) * by; // 0 to 3*by
-  }
-
-  // Generate the sequence
-  const sequence = [];
-  for (let i = 0; i < config.sequenceLength; i++) {
-    sequence.push(start + by * i);
-  }
-
-  // Pick which number to hide (not the first one - that's the start)
-  // For easier difficulty, hide positions 1-3; for harder, can be 1-4
-  const maxHideIndex = difficulty === 'hard' ? 4 : 3;
-  const missingIndex = Math.floor(Math.random() * maxHideIndex) + 1;
-
-  return {
-    by,
-    sequence,
-    missing: missingIndex,
-    answer: sequence[missingIndex],
-    difficulty,
-    hint: `Counting by ${by}s`,
-  };
-}
-
-/**
- * Get skip counting options by difficulty
- */
-export function getSkipCountOptions(difficulty = 'easy') {
-  return SKIP_COUNT_CONFIG[difficulty]?.options || SKIP_COUNT_CONFIG.easy.options;
+export function generateSkipCount(level) {
+  const { steps, maxStart } = SKIP_COUNT[level];
+  const by = pickRandom(steps);
+  const start = randomInt(0, maxStart) * by;
+  const sequence = Array.from({ length: SEQUENCE_LENGTH }, (_, i) => start + by * i);
+  const missing = randomInt(1, SEQUENCE_LENGTH - 1); // never the starting number
+  return { by, sequence, missing, answer: sequence[missing] };
 }
