@@ -19,7 +19,7 @@ export default function App() {
   const [readAloudOn, setReadAloudOn] = useLocalStorage('mathGame_readAloudOn', false);
   const [characterId, setCharacterId] = useLocalStorage('mathGame_character', 'all');
   const {
-    heroes, answers, progressOf, saveSettings, recordAttempt, logAnswer, recordChallenge, saveSession,
+    heroes, answers, progressOf, saveSettings, recordAttempt, logAnswer, recordChallenge, saveSession, restore,
   } = useStats();
   const session = useRef(null);
   const isGoingBack = useRef(false);
@@ -135,6 +135,11 @@ export default function App() {
           {...{ heroes, answers, progressOf }}
           currentHeroId={character.id}
           onStartLevelChange={(heroId, startLevel) => saveSettings(heroId, { startLevel })}
+          onRestore={(backup) => {
+            restore(backup);
+            setCharacterId(backup.heroId);
+            setStreak(0);
+          }}
           onOpenLog={() => open('log')}
           onBack={goBack}
         />
