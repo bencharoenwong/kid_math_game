@@ -20,6 +20,15 @@ for (const [level, stars] of [['easy', 0], ['medium', 10], ['hard', 25]]) {
           await button(page, name).click();
           await expectNoScroll(page);
         }
+        // The longest messages: carrying, then fixing a wrong answer
+        await button(page, 'Carry twice').click();
+        for (let i = 0; i < 5; i++) {
+          await button(page, '9').click();
+          await expectNoScroll(page);
+        }
+        await button(page, 'Check').click();
+        await expect(page.getByText(/^Fix the/)).toBeVisible();
+        await expectNoScroll(page);
         await goHome(page);
         continue;
       }

@@ -51,7 +51,7 @@ test('Big Addition: carry, get it wrong, fix it', async ({ page }) => {
   const column = (place) => page.getByTitle(place).locator('..');
   const digits = [];
   for (const place of ['ones', 'tens', 'hundreds']) {
-    digits.push((await column(place).locator('.leading-10').allTextContents()).map(Number));
+    digits.push((await column(place).locator('[data-digit]').allTextContents()).map(Number));
   }
   const total = digits.reduce((sum, [a, b], i) => sum + (a + b) * 10 ** i, 0);
   const [ones, tens, hundreds] = String(total).split('').reverse().map(Number);

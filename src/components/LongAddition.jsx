@@ -108,10 +108,10 @@ export default function LongAddition({ question, isFixing, onTap, onCheck }) {
         <div className="h-9 flex items-center">
           {showCarry && renderBox(carryBox, 'w-11 h-9 text-lg')}
         </div>
-        <div className="text-4xl leading-10 font-bold">{a}</div>
-        <div className="text-4xl leading-10 font-bold">{b}</div>
+        <div data-digit className="text-4xl leading-9 font-bold">{a}</div>
+        <div data-digit className="text-4xl leading-9 font-bold">{b}</div>
         <div className="w-full border-t-4 border-gray-700 pt-1 flex justify-center">
-          {renderBox(digitBox, 'w-12 h-12 text-3xl')}
+          {renderBox(digitBox, 'w-12 h-11 text-3xl')}
         </div>
       </div>
     );
@@ -123,12 +123,12 @@ export default function LongAddition({ question, isFixing, onTap, onCheck }) {
         <div className="flex-1 flex flex-col items-center justify-center">
           <div className="flex">
             <div className="w-8 flex flex-col justify-end">
-              <div className="text-4xl leading-10 font-bold text-gray-700">+</div>
-              <div className="h-14 border-t-4 border-gray-700" />
+              <div className="text-4xl leading-9 font-bold text-gray-700">+</div>
+              <div className="h-[3.25rem] border-t-4 border-gray-700" />
             </div>
             {[2, 1, 0].map(renderColumn)}
           </div>
-          <p className="min-h-10 flex items-center text-center text-sm font-bold text-gray-700">
+          <p className="min-h-9 flex items-center text-center text-sm leading-tight font-bold text-gray-700">
             {getPrompt({ box: activeBox, columns, isFixing, allFilled })}
           </p>
         </div>
