@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
+import { STAR_EVERY } from '../hooks/useStats';
 import { useStopwatch } from '../hooks/useStopwatch';
 import { newQuestion } from '../modes';
 import AnswerPanel from './AnswerPanel';
 import LongAddition from './LongAddition';
 import { Feedback, GameHeader, Page, Pill, Segmented } from './ui';
 
-const STAR_EVERY = 5;
 const LONG_ADDITION_LEVELS = [
   { value: 'easy', label: 'No carrying' },
   { value: 'medium', label: 'Carry once' },

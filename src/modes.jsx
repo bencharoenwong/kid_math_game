@@ -151,3 +151,9 @@ export const newQuestion = (mode, level) =>
   generateFresh(`${mode.id}:${level}`, () => mode.generate(level), mode.keyOf);
 
 export const BADGES = { easy: '🥉', medium: '🥈', hard: '🥇' };
+
+export const LEVEL_OPTIONS = [
+  { value: 'easy', label: 'Easy' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'hard', label: 'Hard' },
+];

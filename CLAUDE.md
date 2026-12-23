@@ -22,7 +22,7 @@ Commands: `npm run dev`, `npm run build`, `npm run preview`. There is no test su
 - `src/data/` - question generators and their `easy`/`medium`/`hard` ranges.
 - `src/utils/random.js` - `generateFresh` prevents repeated questions. Always generate through it.
 - `src/hooks/useStopwatch.js` - answer timing; pauses while the app is in the background.
-- `src/hooks/useStats.js` - progress, saved in localStorage under `mathGame_*` keys.
+- `src/hooks/useStats.js` - each hero's progress (`mathGame_heroes`) and the answer log (`mathGame_answers`) in localStorage. Also moves progress over from the older shared keys.
 
 ## Rules
 
@@ -34,6 +34,6 @@ Commands: `npm run dev`, `npm run build`, `npm run preview`. There is no test su
 
 ## Gamification
 
-+10 per correct answer; a star for every 5 correct in a row. Stars earned in a mode raise its level: medium at 10, hard at 25. Big Addition's level is picked by hand instead.
++10 per correct answer; a star for every 5 correct in a row. Stars earned in a mode raise its level: medium at 10, hard at 25, never below the starting level a parent sets. Big Addition's level is picked in the game instead.
 
-Challenges don't earn stars or points, because their level is picked by hand. Best scores are kept per hero, game and level. Stars and levels are shared by all heroes on a device.
+Challenges don't earn stars or points, because their level is picked by hand. Each child plays as their own hero. Stars, levels, best scores and settings are all kept per hero.

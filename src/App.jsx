@@ -7,7 +7,7 @@ import Home from './components/Home';
 import ParentDashboard from './components/ParentDashboard';
 import Play from './components/Play';
 import { useLocalStorage } from './hooks/useLocalStorage';
-import { useStats } from './hooks/useStats';
+import { STAR_EVERY, getChallengeBest, getLevel, useStats } from './hooks/useStats';
 import { MODES } from './modes';
 import { playCorrectSound, playStarSound, playTapSound, playWrongSound } from './utils/sounds';
 
@@ -18,17 +18,15 @@ export default function App() {
   const [soundOn, setSoundOn] = useLocalStorage('mathGame_soundOn', true);
   const [readAloudOn, setReadAloudOn] = useLocalStorage('mathGame_readAloudOn', false);
   const [characterId, setCharacterId] = useLocalStorage('mathGame_character', 'all');
-  const [longAdditionLevel, setLongAdditionLevel] = useLocalStorage('mathGame_longAdditionLevel', 'easy');
   const {
-    stats, sessions, answers, getModeStats, recordAttempt, logAnswer, saveSession, getDifficulty,
-    getChallengeBest, recordChallenge,
+    heroes, answers, progressOf, saveSettings, recordAttempt, logAnswer, recordChallenge, saveSession,
   } = useStats();
   const session = useRef(null);
   const isGoingBack = useRef(false);
   const character = CHARACTERS.find(({ id }) => id === characterId) || CHARACTERS[0];
 
-  // Big Addition's level is picked by hand; the others go up with stars
-  const levelOf = (modeId) => (modeId === 'longaddition' ? longAdditionLevel : getDifficulty(modeId));
+  const progress = progressOf(character.id);
+  const { stats } = progress;
 
   const playSound = (sound) => {
     if (soundOn) sound();
@@ -47,7 +45,7 @@ export default function App() {
   const show = (nextScreen) => {
     if (session.current) {
       const { startedAt, ...played } = session.current;
-      saveSession({ ...played, seconds: Math.floor((Date.now() - startedAt) / 1000) });
+      saveSession(character.id, { ...played, seconds: Math.floor((Date.now() - startedAt) / 1000) });
       session.current = null;
     }
     if (nextScreen === 'challenge' || MODES.some((mode) => mode.id === nextScreen)) {
@@ -91,10 +89,10 @@ export default function App() {
   const handleAnswer = (answer) => {
     const { isCorrect } = answer;
     const newStreak = isCorrect ? streak + 1 : 0;
-    const starEarned = isCorrect && newStreak % 5 === 0;
+    const starEarned = isCorrect && newStreak % STAR_EVERY === 0;
     setStreak(newStreak);
     saveAnswer(answer);
-    recordAttempt(screen, isCorrect, newStreak, starEarned);
+    recordAttempt(character.id, screen, isCorrect, newStreak, starEarned);
 
     if (starEarned) setStarBursts((n) => n + 1);
     if (!isCorrect) playSound(playWrongSound);
@@ -121,7 +119,12 @@ export default function App() {
       return (
         <CharacterSelect
           selectedId={characterId}
-          onSelect={(id) => { setCharacterId(id); goBack(); }}
+          starsOf={(id) => progressOf(id).stats.totalStars}
+          onSelect={(id) => {
+            if (id !== characterId) setStreak(0);
+            setCharacterId(id);
+            goBack();
+          }}
           onBack={goBack}
         />
       );
@@ -129,7 +132,9 @@ export default function App() {
     if (screen === 'parent') {
       return (
         <ParentDashboard
-          {...{ stats, sessions, answers, getModeStats, levelOf }}
+          {...{ heroes, answers, progressOf }}
+          currentHeroId={character.id}
+          onStartLevelChange={(heroId, startLevel) => saveSettings(heroId, { startLevel })}
           onOpenLog={() => open('log')}
           onBack={goBack}
         />
@@ -142,7 +147,9 @@ export default function App() {
       return (
         <Challenge
           heroName={character.name}
-          getBest={(modeId, level) => getChallengeBest(character.id, modeId, level)}
+          level={progress.challengeLevel}
+          onLevelChange={(challengeLevel) => saveSettings(character.id, { challengeLevel })}
+          getBest={(modeId, level) => getChallengeBest(progress, modeId, level)}
           onAnswer={handleChallengeAnswer}
           onFinish={handleChallengeFinish}
           onTap={() => playSound(playTapSound)}
@@ -156,11 +163,11 @@ export default function App() {
       return (
         <Play
           mode={mode}
-          level={levelOf(mode.id)}
-          onLevelChange={setLongAdditionLevel}
+          level={getLevel(progress, mode.id)}
+          onLevelChange={(longAdditionLevel) => saveSettings(character.id, { longAdditionLevel })}
           streak={streak}
           totalStars={stats.totalStars}
-          onAnswer={(answer) => handleAnswer({ ...answer, mode, level: levelOf(mode.id) })}
+          onAnswer={(answer) => handleAnswer({ ...answer, mode, level: getLevel(progress, mode.id) })}
           onRetry={(isCorrect) => playSound(isCorrect ? playCorrectSound : playWrongSound)}
           onTap={() => playSound(playTapSound)}
           onHome={goBack}
@@ -172,7 +179,7 @@ export default function App() {
       <Home
         stats={stats}
         character={character}
-        levelOf={levelOf}
+        levelOf={(modeId) => getLevel(progress, modeId)}
         soundOn={soundOn}
         onToggleSound={() => setSoundOn(!soundOn)}
         readAloudOn={readAloudOn}

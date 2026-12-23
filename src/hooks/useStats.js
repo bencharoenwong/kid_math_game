@@ -1,4 +1,4 @@
-import { useLocalStorage } from './useLocalStorage';
+import { readStored, useLocalStorage } from './useLocalStorage';
 
 const INITIAL_STATS = {
   totalStars: 0,
@@ -12,6 +12,17 @@ const INITIAL_STATS = {
   lastPlayDate: null,
 };
 const EMPTY_MODE = { attempted: 0, correct: 0, stars: 0 };
+const NEW_HERO = {
+  stats: INITIAL_STATS,
+  modeStats: {}, // by mode id: { attempted, correct, stars }
+  sessions: [], // newest first
+  challengeBests: {}, // by "mode:level"
+  startLevel: 'easy', // set by a parent
+  longAdditionLevel: 'easy',
+  challengeLevel: 'easy',
+};
+const LEVELS = ['easy', 'medium', 'hard'];
+export const STAR_EVERY = 5; // correct answers in a row
 const POINTS_PER_CORRECT = 10;
 const MAX_SESSIONS = 30;
 const MAX_ANSWERS = 2000;
@@ -51,82 +62,105 @@ const playedToday = (prev) => {
   };
 };
 
-const bestKey = (hero, mode, level) => `${hero}:${mode}:${level}`;
+/**
+ * Progress used to be shared by all heroes, under separate keys. Give it to the
+ * hero who was selected then. The old keys are left alone as a backup.
+ */
+function loadSharedProgress() {
+  const stats = readStored('mathGame_stats');
+  if (!stats) return {};
+  const heroId = readStored('mathGame_character') ?? 'all';
+  return {
+    [heroId]: {
+      ...NEW_HERO,
+      stats: { ...INITIAL_STATS, ...stats },
+      modeStats: readStored('mathGame_modeStats') ?? {},
+      sessions: readStored('mathGame_sessions') ?? [],
+      longAdditionLevel: readStored('mathGame_longAdditionLevel') ?? 'easy',
+    },
+  };
+}
 
-/** Progress for the whole game, kept in localStorage. */
+export const getModeStats = (progress, modeId) => progress.modeStats[modeId] || EMPTY_MODE;
+
+export const getChallengeBest = (progress, modeId, level) => progress.challengeBests[`${modeId}:${level}`];
+
+/** Stars earned in a game unlock harder questions there, from the hero's starting level up. */
+export function getLevel(progress, modeId) {
+  if (modeId === 'longaddition') return progress.longAdditionLevel; // picked in the game
+  const { stars } = getModeStats(progress, modeId);
+  const earned = stars >= 25 ? 2 : stars >= 10 ? 1 : 0;
+  return LEVELS[Math.max(earned, LEVELS.indexOf(progress.startLevel))];
+}
+
+/** Every hero's progress, and a log of answers, kept in localStorage. */
 export function useStats() {
-  const [stats, setStats] = useLocalStorage('mathGame_stats', INITIAL_STATS);
-  const [modeStats, setModeStats] = useLocalStorage('mathGame_modeStats', {});
-  const [sessions, setSessions] = useLocalStorage('mathGame_sessions', []);
+  const [heroes, setHeroes] = useLocalStorage('mathGame_heroes', loadSharedProgress);
   // Newest first: { at, hero, mode, level, question, given, ok, ms, challenge }
   const [answers, setAnswers] = useLocalStorage('mathGame_answers', []);
-  const [challengeBests, setChallengeBests] = useLocalStorage('mathGame_challengeBests', {});
 
-  const getModeStats = (mode) => modeStats[mode] || EMPTY_MODE;
+  const progressOf = (heroId) => heroes[heroId] || NEW_HERO;
 
-  const recordAttempt = (mode, isCorrect, streak, starEarned) => {
+  /** Merge what `change(progress)` returns into a hero's progress. */
+  const update = (heroId, change) =>
+    setHeroes((prev) => {
+      const progress = prev[heroId] || NEW_HERO;
+      return { ...prev, [heroId]: { ...progress, ...change(progress) } };
+    });
+
+  /** Save levels picked by hand: startLevel, longAdditionLevel or challengeLevel. */
+  const saveSettings = (heroId, settings) => update(heroId, () => settings);
+
+  const recordAttempt = (heroId, modeId, isCorrect, streak, starEarned) => {
     const correct = isCorrect ? 1 : 0;
     const star = starEarned ? 1 : 0;
-
-    setModeStats((prev) => {
-      const old = prev[mode] || EMPTY_MODE;
+    update(heroId, (progress) => {
+      const { stats, modeStats } = progress;
+      const mode = getModeStats(progress, modeId);
       return {
-        ...prev,
-        [mode]: {
-          attempted: old.attempted + 1,
-          correct: old.correct + correct,
-          stars: old.stars + star,
+        modeStats: {
+          ...modeStats,
+          [modeId]: {
+            attempted: mode.attempted + 1,
+            correct: mode.correct + correct,
+            stars: mode.stars + star,
+          },
+        },
+        stats: {
+          ...stats,
+          totalScore: stats.totalScore + correct * POINTS_PER_CORRECT,
+          totalStars: stats.totalStars + star,
+          totalProblems: stats.totalProblems + 1,
+          totalCorrect: stats.totalCorrect + correct,
+          bestStreak: Math.max(stats.bestStreak, streak),
+          ...playedToday(stats),
         },
       };
     });
-
-    setStats((prev) => ({
-      ...prev,
-      totalScore: prev.totalScore + correct * POINTS_PER_CORRECT,
-      totalStars: prev.totalStars + star,
-      totalProblems: prev.totalProblems + 1,
-      totalCorrect: prev.totalCorrect + correct,
-      bestStreak: Math.max(prev.bestStreak, streak),
-      ...playedToday(prev),
-    }));
   };
 
   const logAnswer = (entry) =>
     setAnswers((prev) => [{ at: Date.now(), ...entry }, ...prev].slice(0, MAX_ANSWERS));
 
-  const getChallengeBest = (hero, mode, level) => challengeBests[bestKey(hero, mode, level)];
-
   /** Save a finished challenge. Returns true if it's a new best. */
-  const recordChallenge = (hero, mode, level, correct) => {
-    setStats((prev) => ({ ...prev, ...playedToday(prev) }));
-    const isRecord = correct > (getChallengeBest(hero, mode, level) || 0);
-    if (isRecord) setChallengeBests((prev) => ({ ...prev, [bestKey(hero, mode, level)]: correct }));
+  const recordChallenge = (heroId, modeId, level, correct) => {
+    const isRecord = correct > (getChallengeBest(progressOf(heroId), modeId, level) || 0);
+    update(heroId, ({ stats, challengeBests }) => ({
+      stats: { ...stats, ...playedToday(stats) },
+      challengeBests: isRecord ? { ...challengeBests, [`${modeId}:${level}`]: correct } : challengeBests,
+    }));
     return isRecord;
   };
 
   /** Called when a game ends: { problems, correct, modes, seconds } */
-  const saveSession = ({ seconds, ...session }) => {
-    setStats((prev) => ({
-      ...prev,
-      totalTimeSeconds: (prev.totalTimeSeconds || 0) + seconds,
+  const saveSession = (heroId, { seconds, ...session }) =>
+    update(heroId, ({ stats, sessions }) => ({
+      stats: { ...stats, totalTimeSeconds: stats.totalTimeSeconds + seconds },
+      sessions:
+        session.problems > 0
+          ? [{ date: new Date().toISOString(), ...session }, ...sessions].slice(0, MAX_SESSIONS)
+          : sessions,
     }));
-    if (session.problems > 0) {
-      setSessions((prev) =>
-        [{ date: new Date().toISOString(), ...session }, ...prev].slice(0, MAX_SESSIONS)
-      );
-    }
-  };
 
-  /** Stars earned in a mode unlock harder questions there. */
-  const getDifficulty = (mode) => {
-    const { stars } = getModeStats(mode);
-    if (stars >= 25) return 'hard';
-    if (stars >= 10) return 'medium';
-    return 'easy';
-  };
-
-  return {
-    stats, sessions, answers, getModeStats, recordAttempt, logAnswer, saveSession, getDifficulty,
-    getChallengeBest, recordChallenge,
-  };
+  return { heroes, answers, progressOf, saveSettings, recordAttempt, logAnswer, recordChallenge, saveSession };
 }

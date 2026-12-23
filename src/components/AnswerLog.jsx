@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { median, percent } from '../hooks/useStats';
 import { MODES } from '../modes';
-import { CHARACTERS } from './CharacterSelect';
+import { CHARACTERS, HeroChips } from './CharacterSelect';
 import { Page } from './ui';
 
 const MAX_SHOWN = 100;
@@ -38,18 +38,11 @@ export default function AnswerLog({ answers, onBack }) {
       </div>
 
       {heroes.length > 1 && (
-        <div className="w-full flex flex-wrap gap-2 mb-3">
-          {[{ id: EVERYONE, name: 'Everyone', emoji: '👥' }, ...heroes].map(({ id, name, emoji }) => (
-            <button
-              key={id}
-              aria-pressed={id === heroId}
-              onClick={() => setHeroId(id)}
-              className={`px-3 min-h-11 rounded-full text-sm ${id === heroId ? 'bg-green-700 text-white' : 'bg-gray-700 text-gray-200'}`}
-            >
-              {emoji} {name}
-            </button>
-          ))}
-        </div>
+        <HeroChips
+          heroes={[{ id: EVERYONE, name: 'Everyone', emoji: '👥' }, ...heroes]}
+          selectedId={heroId}
+          onSelect={setHeroId}
+        />
       )}
 
       {answers.length === 0 && <p className="text-gray-300 mt-8">No answers yet. Play a game first!</p>}

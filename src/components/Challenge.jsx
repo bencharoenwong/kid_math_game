@@ -1,17 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useStopwatch } from '../hooks/useStopwatch';
-import { MODES, newQuestion } from '../modes';
+import { LEVEL_OPTIONS, MODES, newQuestion } from '../modes';
 import AnswerPanel from './AnswerPanel';
 import { GameHeader, Page, Pill, Segmented } from './ui';
 
 const ROUND_SECONDS = 60;
 const SHOW_WRONG_MS = 1500;
-const LEVELS = [
-  { value: 'easy', label: 'Easy' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'hard', label: 'Hard' },
-];
 // Column addition takes too long for a one-minute round
 const CHALLENGE_MODES = MODES.filter(({ id }) => id !== 'longaddition');
 
@@ -103,8 +97,9 @@ const Round = ({ mode, level, onAnswer, onTap, onFinish, speak }) => {
  * How many can you get right in a minute?
  * `getBest(modeId, level)` is this hero's record; `onFinish` returns true for a new one.
  */
-export default function Challenge({ heroName, getBest, onAnswer, onFinish, onTap, onHome, speak }) {
-  const [level, setLevel] = useLocalStorage('mathGame_challengeLevel', 'easy');
+export default function Challenge({
+  heroName, level, onLevelChange, getBest, onAnswer, onFinish, onTap, onHome, speak,
+}) {
   const [mode, setMode] = useState(null);
   const [phase, setPhase] = useState('setup'); // 'setup', 'countdown', 'round' or 'done'
   const [outcome, setOutcome] = useState(null);
@@ -125,7 +120,7 @@ export default function Challenge({ heroName, getBest, onAnswer, onFinish, onTap
         <p className="text-2xl font-bold text-indigo-700">How many in 1 minute?</p>
         <p className="text-sm text-gray-600">Playing as {heroName}. Pick a game to start!</p>
       </div>
-      <Segmented options={LEVELS} value={level} onChange={setLevel} />
+      <Segmented options={LEVEL_OPTIONS} value={level} onChange={onLevelChange} />
       <div className="grid grid-cols-2 sideways:grid-cols-3 gap-2.5">
         {CHALLENGE_MODES.map((option) => (
           <button
