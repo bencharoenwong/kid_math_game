@@ -17,6 +17,17 @@ const Toggle = ({ on, onClick, children }) => (
   </button>
 );
 
+const Tile = ({ label, icon, badge, color, onClick }) => (
+  <button
+    onClick={onClick}
+    className={`relative bg-gradient-to-br px-3 py-[clamp(0.4rem,1.4dvh,1.25rem)] rounded-3xl shadow-xl active:scale-95 transition border-4 ${color}`}
+  >
+    <span className="absolute top-1.5 right-2.5 text-lg">{badge}</span>
+    <div className="text-3xl">{icon}</div>
+    <div className="font-bold text-white">{label}</div>
+  </button>
+);
+
 export default function Home({
   stats, character, levelOf, soundOn, onToggleSound, readAloudOn, onToggleReadAloud, onOpen,
 }) {
@@ -48,17 +59,15 @@ export default function Home({
         </div>
 
         <div className="grid grid-cols-2 gap-2.5 w-full">
-          {MODES.map((mode) => (
-            <button
-              key={mode.id}
-              onClick={() => onOpen(mode.id)}
-              className={`relative bg-gradient-to-br px-3 py-[clamp(0.4rem,1.4dvh,1.25rem)] rounded-3xl shadow-xl active:scale-95 transition border-4 ${mode.theme.tile} ${mode.wide ? 'col-span-2' : ''}`}
-            >
-              <span className="absolute top-1.5 right-2.5 text-lg">{BADGES[levelOf(mode.id)]}</span>
-              <div className="text-3xl">{mode.icon}</div>
-              <div className="font-bold text-white">{mode.label}</div>
-            </button>
+          {MODES.map(({ id, label, icon, theme }) => (
+            <Tile key={id} {...{ label, icon }} badge={BADGES[levelOf(id)]} color={theme.tile} onClick={() => onOpen(id)} />
           ))}
+          <Tile
+            label="Challenge"
+            icon="⏱️"
+            color="from-indigo-500 to-indigo-700 border-indigo-300"
+            onClick={() => onOpen('challenge')}
+          />
         </div>
 
         <p className="text-green-300 text-sm">Get 5 in a row to earn a star! ⭐</p>

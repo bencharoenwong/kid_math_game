@@ -14,9 +14,18 @@ const INITIAL_STATS = {
 const EMPTY_MODE = { attempted: 0, correct: 0, stars: 0 };
 const POINTS_PER_CORRECT = 10;
 const MAX_SESSIONS = 30;
+const MAX_ANSWERS = 2000;
 
 export const percent = (correct, attempted) =>
   attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+
+/** The middle value. One very slow answer doesn't skew it, unlike an average. */
+export function median(numbers) {
+  if (numbers.length === 0) return 0;
+  const sorted = [...numbers].sort((a, b) => a - b);
+  const middle = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
 
 /** YYYY-MM-DD in the player's own time zone, so the day changes at their midnight. */
 export function localDate(date = new Date()) {
@@ -33,11 +42,25 @@ function nextDailyStreak({ dailyStreak, lastPlayDate }, today) {
   return days === 1 ? dailyStreak + 1 : 1;
 }
 
+const playedToday = (prev) => {
+  const today = localDate();
+  return {
+    lastPlayed: new Date().toISOString(),
+    lastPlayDate: today,
+    dailyStreak: nextDailyStreak(prev, today),
+  };
+};
+
+const bestKey = (hero, mode, level) => `${hero}:${mode}:${level}`;
+
 /** Progress for the whole game, kept in localStorage. */
 export function useStats() {
   const [stats, setStats] = useLocalStorage('mathGame_stats', INITIAL_STATS);
   const [modeStats, setModeStats] = useLocalStorage('mathGame_modeStats', {});
   const [sessions, setSessions] = useLocalStorage('mathGame_sessions', []);
+  // Newest first: { at, hero, mode, level, question, given, ok, ms, challenge }
+  const [answers, setAnswers] = useLocalStorage('mathGame_answers', []);
+  const [challengeBests, setChallengeBests] = useLocalStorage('mathGame_challengeBests', {});
 
   const getModeStats = (mode) => modeStats[mode] || EMPTY_MODE;
 
@@ -57,20 +80,28 @@ export function useStats() {
       };
     });
 
-    setStats((prev) => {
-      const today = localDate();
-      return {
-        ...prev,
-        totalScore: prev.totalScore + correct * POINTS_PER_CORRECT,
-        totalStars: prev.totalStars + star,
-        totalProblems: prev.totalProblems + 1,
-        totalCorrect: prev.totalCorrect + correct,
-        bestStreak: Math.max(prev.bestStreak, streak),
-        lastPlayed: new Date().toISOString(),
-        lastPlayDate: today,
-        dailyStreak: nextDailyStreak(prev, today),
-      };
-    });
+    setStats((prev) => ({
+      ...prev,
+      totalScore: prev.totalScore + correct * POINTS_PER_CORRECT,
+      totalStars: prev.totalStars + star,
+      totalProblems: prev.totalProblems + 1,
+      totalCorrect: prev.totalCorrect + correct,
+      bestStreak: Math.max(prev.bestStreak, streak),
+      ...playedToday(prev),
+    }));
+  };
+
+  const logAnswer = (entry) =>
+    setAnswers((prev) => [{ at: Date.now(), ...entry }, ...prev].slice(0, MAX_ANSWERS));
+
+  const getChallengeBest = (hero, mode, level) => challengeBests[bestKey(hero, mode, level)];
+
+  /** Save a finished challenge. Returns true if it's a new best. */
+  const recordChallenge = (hero, mode, level, correct) => {
+    setStats((prev) => ({ ...prev, ...playedToday(prev) }));
+    const isRecord = correct > (getChallengeBest(hero, mode, level) || 0);
+    if (isRecord) setChallengeBests((prev) => ({ ...prev, [bestKey(hero, mode, level)]: correct }));
+    return isRecord;
   };
 
   /** Called when a game ends: { problems, correct, modes, seconds } */
@@ -94,5 +125,8 @@ export function useStats() {
     return 'easy';
   };
 
-  return { stats, sessions, getModeStats, recordAttempt, saveSession, getDifficulty };
+  return {
+    stats, sessions, answers, getModeStats, recordAttempt, logAnswer, saveSession, getDifficulty,
+    getChallengeBest, recordChallenge,
+  };
 }

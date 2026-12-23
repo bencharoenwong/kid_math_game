@@ -80,7 +80,7 @@ export default function LongAddition({ question, isFixing, onTap, onCheck }) {
       setWrongIds(wrong.map((box) => box.id));
       setActiveId(wrong.find((box) => !box.isCarry).id);
     }
-    onCheck(isCorrect);
+    onCheck(Number([2, 1, 0].map((place) => values[`digit${place}`]).join('')));
   };
 
   const renderBox = (box, size) => {

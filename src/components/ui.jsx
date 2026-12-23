@@ -21,6 +21,34 @@ export const Pill = ({ icon, color, children }) => (
   </div>
 );
 
+export const GameHeader = ({ title, onHome, children }) => (
+  <div className="w-full flex justify-between items-center mb-2">
+    <button aria-label="Home" onClick={onHome} className="bg-black/20 active:bg-black/40 px-4 py-2 rounded-full text-xl">
+      🏠
+    </button>
+    <h2 className="text-xl font-bold text-white">{title}</h2>
+    <div className="flex gap-1">{children}</div>
+  </div>
+);
+
+/** Pick one of a few options: [{ value, label }] */
+export const Segmented = ({ options, value, onChange }) => (
+  <div className="w-full grid grid-cols-3 gap-1 p-1 bg-gray-100 rounded-full">
+    {options.map((option) => (
+      <button
+        key={option.value}
+        aria-pressed={option.value === value}
+        onClick={() => option.value !== value && onChange(option.value)}
+        className={`py-1.5 rounded-full text-sm font-bold ${
+          option.value === value ? 'bg-gray-800 text-white' : 'text-gray-600'
+        }`}
+      >
+        {option.label}
+      </button>
+    ))}
+  </div>
+);
+
 const PAD_KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 'clear', 0, 'check'];
 const SPECIAL_KEYS = {
   clear: { label: 'Clear', icon: '🗑️', color: 'bg-red-500 text-white active:bg-red-600' },

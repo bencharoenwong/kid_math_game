@@ -13,11 +13,15 @@ Commands: `npm run dev`, `npm run build`, `npm run preview`. There is no test su
 - `src/modes.jsx` - the list of games. Each entry holds its label, colors, question generator, repeat key, question view, speech and solution text. Add or change a game here.
 - `src/App.jsx` - which screen is showing, streak, sounds, speech and session tracking.
 - `src/components/Play.jsx` - plays any mode: question, input, feedback, next.
+- `src/components/Challenge.jsx` - one-minute rounds: how many right in 60 seconds.
+- `src/components/AnswerPanel.jsx` - question plus number pad or choices, shared by Play and Challenge.
+- `src/components/AnswerLog.jsx` - for parents: every answer with its time, filtered by hero.
 - `src/components/questions.jsx` - the picture for each kind of question.
 - `src/components/LongAddition.jsx` - Big Addition: 3-digit column addition with carrying.
-- `src/components/ui.jsx` - shared `Page`, `Pill`, `NumberPad` and `Feedback`.
+- `src/components/ui.jsx` - shared `Page`, `GameHeader`, `Pill`, `Segmented`, `NumberPad` and `Feedback`.
 - `src/data/` - question generators and their `easy`/`medium`/`hard` ranges.
 - `src/utils/random.js` - `generateFresh` prevents repeated questions. Always generate through it.
+- `src/hooks/useStopwatch.js` - answer timing; pauses while the app is in the background.
 - `src/hooks/useStats.js` - progress, saved in localStorage under `mathGame_*` keys.
 
 ## Rules
@@ -29,3 +33,5 @@ Commands: `npm run dev`, `npm run build`, `npm run preview`. There is no test su
 ## Gamification
 
 +10 per correct answer; a star for every 5 correct in a row. Stars earned in a mode raise its level: medium at 10, hard at 25. Big Addition's level is picked by hand instead.
+
+Challenges don't earn stars or points, because their level is picked by hand. Best scores are kept per hero, game and level. Stars and levels are shared by all heroes on a device.

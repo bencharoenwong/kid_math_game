@@ -1,5 +1,6 @@
 import { localDate, percent } from '../hooks/useStats';
 import { BADGES, MODES } from '../modes';
+import { formatSeconds, formatWhen } from './AnswerLog';
 import { Page } from './ui';
 
 function formatTime(totalSeconds = 0) {
@@ -8,13 +9,16 @@ function formatTime(totalSeconds = 0) {
   return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
 }
 
-function buildReport(stats, sessions, getModeStats) {
+function buildReport({ stats, sessions, answers, getModeStats }) {
   const modeLines = MODES.map(({ id, label }) => {
     const { correct, attempted, stars } = getModeStats(id);
     return `${label}: ${correct}/${attempted} (${percent(correct, attempted)}%) - ${stars} stars`;
   });
   const sessionLines = sessions.slice(0, 10).map(({ date, correct, problems }) =>
     `${new Date(date).toLocaleDateString()}: ${correct}/${problems} (${percent(correct, problems)}%)`
+  );
+  const answerLines = answers.map(({ at, question, given, ok, ms }) =>
+    `${formatWhen(at)}: ${ok ? 'right' : `wrong (answered ${given})`}, ${formatSeconds(ms)} - ${question}`
   );
   return [
     'Math Heroes Progress Report',
@@ -36,6 +40,10 @@ function buildReport(stats, sessions, getModeStats) {
     'RECENT SESSIONS',
     '---------------',
     ...sessionLines,
+    '',
+    'ANSWERS',
+    '-------',
+    ...answerLines,
   ].join('\n');
 }
 
@@ -48,7 +56,7 @@ function download(filename, text) {
   URL.revokeObjectURL(url);
 }
 
-export default function ParentDashboard({ stats, sessions, getModeStats, levelOf, onBack }) {
+export default function ParentDashboard({ stats, sessions, answers, getModeStats, levelOf, onOpenLog, onBack }) {
   const tiles = [
     ['Stars', stats.totalStars, 'text-yellow-400'],
     ['Score', stats.totalScore, 'text-green-400'],
@@ -58,11 +66,11 @@ export default function ParentDashboard({ stats, sessions, getModeStats, levelOf
     ['Time', formatTime(stats.totalTimeSeconds), 'text-pink-400'],
   ];
   const exportReport = () =>
-    download(`math-heroes-progress-${localDate()}.txt`, buildReport(stats, sessions, getModeStats));
+    download(`math-heroes-progress-${localDate()}.txt`, buildReport({ stats, sessions, answers, getModeStats }));
 
   return (
     <Page className="from-gray-900 to-gray-900">
-      <div className="w-full flex justify-between items-center mb-4">
+      <div className="w-full flex justify-between items-center mb-3">
         <button onClick={onBack} className="bg-gray-700 text-white px-4 py-2 rounded-full font-bold">← Back</button>
         <h2 className="text-xl font-bold text-green-400">Progress</h2>
         <button onClick={exportReport} className="bg-blue-600 text-white px-3 py-2 rounded-full text-sm font-bold">
@@ -96,6 +104,10 @@ export default function ParentDashboard({ stats, sessions, getModeStats, levelOf
           );
         })}
       </section>
+
+      <button onClick={onOpenLog} className="w-full mt-3 bg-green-700 text-white py-2 rounded-full font-bold">
+        📝 Answer log and times
+      </button>
     </Page>
   );
 }

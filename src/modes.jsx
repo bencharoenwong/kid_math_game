@@ -7,6 +7,7 @@ import {
 } from './data/arithmetic';
 import { generatePattern } from './data/patterns';
 import { generateSkipCount } from './data/skipCounting';
+import { generateFresh } from './utils/random';
 import {
   AdditionQuestion,
   GroupsQuestion,
@@ -66,7 +67,6 @@ export const MODES = [
     id: 'longaddition',
     label: 'Big Addition',
     icon: '🧮',
-    wide: true,
     theme: {
       tile: 'from-teal-500 to-teal-700 border-teal-400',
       page: 'from-teal-600 to-teal-700',
@@ -144,5 +144,9 @@ export const MODES = [
     solution: ({ pattern, answer }) => [...pattern, answer].join(', '),
   },
 ];
+
+/** A question this player hasn't just seen. */
+export const newQuestion = (mode, level) =>
+  generateFresh(`${mode.id}:${level}`, () => mode.generate(level), mode.keyOf);
 
 export const BADGES = { easy: '🥉', medium: '🥈', hard: '🥇' };
