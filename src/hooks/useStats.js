@@ -1,6 +1,6 @@
 import { readStored, useLocalStorage } from './useLocalStorage';
 
-const INITIAL_STATS = {
+export const INITIAL_STATS = {
   totalStars: 0,
   totalScore: 0,
   bestStreak: 0,
@@ -12,7 +12,7 @@ const INITIAL_STATS = {
   lastPlayDate: null,
 };
 const EMPTY_MODE = { attempted: 0, correct: 0, stars: 0 };
-const NEW_HERO = {
+export const NEW_HERO = {
   stats: INITIAL_STATS,
   modeStats: {}, // by mode id: { attempted, correct, stars }
   sessions: [], // newest first
@@ -21,7 +21,7 @@ const NEW_HERO = {
   longAdditionLevel: 'easy',
   challengeLevel: 'easy',
 };
-const LEVELS = ['easy', 'medium', 'hard'];
+export const LEVELS = ['easy', 'medium', 'hard'];
 export const STAR_EVERY = 5; // correct answers in a row
 const POINTS_PER_CORRECT = 10;
 const MAX_SESSIONS = 30;
@@ -162,5 +162,13 @@ export function useStats() {
           : sessions,
     }));
 
-  return { heroes, answers, progressOf, saveSettings, recordAttempt, logAnswer, recordChallenge, saveSession };
+  /** Replace everything, from a backup. */
+  const restore = (backup) => {
+    setHeroes(backup.heroes);
+    setAnswers(backup.answers);
+  };
+
+  return {
+    heroes, answers, progressOf, saveSettings, recordAttempt, logAnswer, recordChallenge, saveSession, restore,
+  };
 }

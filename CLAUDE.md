@@ -4,9 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A math game for young children (ages 5 and 7), built with React, Vite and Tailwind CSS 3. It is an installable offline PWA. Pushing to `main` deploys it to GitHub Pages.
+A math game for young children (ages 5 and 7), built with React, Vite and Tailwind CSS 3. It is an installable offline PWA. Pushing to `main` deploys it to GitHub Pages if the tests pass.
 
-Commands: `npm run dev`, `npm run build`, `npm run preview`. There is no test suite.
+Commands: `npm run dev`, `npm run build`, `npm run preview`, `npm test`.
+
+## Tests
+
+- `npm run test:unit` (Vitest, `tests/unit`) - questions, levels and reading backup files.
+- `npm run test:e2e` (Playwright, `tests/e2e`) - plays the built game at both phone sizes: no scrolling, stars, Big Addition, Challenge, heroes, backup, and upgrading old saved data.
+
+GitHub runs both on every pull request and before each deploy.
 
 ## Architecture
 
@@ -16,6 +23,7 @@ Commands: `npm run dev`, `npm run build`, `npm run preview`. There is no test su
 - `src/components/Challenge.jsx` - one-minute rounds: how many right in 60 seconds.
 - `src/components/AnswerPanel.jsx` - question plus number pad or choices, shared by Play and Challenge.
 - `src/components/AnswerLog.jsx` - for parents: every answer with its time, filtered by hero.
+- `src/components/Backup.jsx` - for parents: save all progress to a file or restore it. `src/utils/backup.js` checks the file; add any new saved field there too.
 - `src/components/questions.jsx` - the picture for each kind of question.
 - `src/components/LongAddition.jsx` - Big Addition: 3-digit column addition with carrying.
 - `src/components/ui.jsx` - shared `Page`, `GameHeader`, `QuestionAndPad`, `Pill`, `Segmented`, `NumberPad` and `Feedback`.

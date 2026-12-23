@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { getLevel, getModeStats, localDate, percent } from '../hooks/useStats';
 import { BADGES, LEVEL_OPTIONS, MODES } from '../modes';
+import { saveFile } from '../utils/saveFile';
 import { formatSeconds, formatWhen } from './AnswerLog';
+import Backup from './Backup';
 import { CHARACTERS, HeroChips } from './CharacterSelect';
 import { Page, Segmented } from './ui';
 
@@ -51,18 +53,9 @@ function buildReport(hero, progress, answers) {
   ].join('\n');
 }
 
-function download(filename, text) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
 /** For parents: one hero's progress and starting level. */
 export default function ParentDashboard({
-  currentHeroId, heroes, answers, progressOf, onStartLevelChange, onOpenLog, onBack,
+  currentHeroId, heroes, answers, progressOf, onStartLevelChange, onRestore, onOpenLog, onBack,
 }) {
   const [heroId, setHeroId] = useState(currentHeroId);
   const played = CHARACTERS.filter(({ id }) => id === currentHeroId || heroes[id]);
@@ -79,7 +72,7 @@ export default function ParentDashboard({
   ];
   const exportReport = () => {
     const heroAnswers = answers.filter((answer) => answer.hero === heroId);
-    download(`math-heroes-${hero.name}-${localDate()}.txt`, buildReport(hero, progress, heroAnswers));
+    saveFile(`math-heroes-${hero.name}-${localDate()}.txt`, buildReport(hero, progress, heroAnswers));
   };
 
   return (
@@ -139,6 +132,11 @@ export default function ParentDashboard({
       <button onClick={onOpenLog} className="w-full mt-3 bg-green-700 text-white min-h-11 rounded-full font-bold">
         📝 Answer log and times
       </button>
+
+      <Backup
+        {...{ currentHeroId, heroes, answers }}
+        onRestore={(backup) => { setHeroId(backup.heroId); onRestore(backup); }}
+      />
     </Page>
   );
 }
