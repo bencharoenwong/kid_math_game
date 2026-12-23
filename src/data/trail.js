@@ -1,3 +1,4 @@
+import { isObject } from '../utils/isObject';
 import { generateFresh, pickRandom, randomInt } from '../utils/random';
 
 /**
@@ -236,7 +237,6 @@ export const trailSolution = ({ text, options, answer }) => {
   return /\w\?$/.test(text) ? `${text} ${answer}` : text.replace('?', answer);
 };
 
-const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isCount = (value) => Number.isInteger(value) && value >= 0;
 
 /** Saved trail progress with missing or damaged parts left out. */

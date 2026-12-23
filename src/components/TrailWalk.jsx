@@ -4,29 +4,31 @@ import { STAR_EVERY } from '../hooks/useStats';
 import { useStopwatch } from '../hooks/useStopwatch';
 import { TRAIL } from '../modes';
 import TrailPicture from './TrailPicture';
-import { Feedback, GameHeader, NumberPad, Page, Pill, QuestionAndPad } from './ui';
+import { BIG_BUTTON, Feedback, GameHeader, NumberPad, Options, Page, Pill, QuestionAndPad } from './ui';
 
 const MAX_DIGITS = 3;
-const BIG_BUTTON = 'w-full min-h-12 px-4 rounded-2xl text-lg font-bold text-white';
 
 /**
  * One walk along a step: ten questions, then another go at the ones answered
  * wrong twice or fixed. No timer is shown. `onAnswer` is called once per
- * question, for the first try. Give each walk a new `key`.
+ * question, for the first try, and `onScore` after the tenth, so leaving during
+ * the second goes keeps the walk. Give each walk a new `key`.
  */
 export default function TrailWalk({
-  stepId, progress, streak, onAnswer, onRetry, onTap, onFinish, onAgain, onOpenStep, onBack, speak,
+  stepId, progress, streak, onAnswer, onRetry, onTap, onScore, onFinish, onAgain, onOpenStep, onBack, speak,
 }) {
-  const [queue, setQueue] = useState(() => makeWalk(stepId));
-  // A step that is new to this hero starts with a worked example
+  // A step that is new to this hero starts with a worked example. It is made
+  // first, so the walk doesn't open with the same question.
   const [example, setExample] = useState(() => (getTrail(progress).steps[stepId] ? null : makeExample(stepId)));
+  const [queue, setQueue] = useState(() => makeWalk(stepId));
   const [index, setIndex] = useState(0);
   const [typed, setTyped] = useState('');
   const [tries, setTries] = useState(0);
   const [hasClue, setHasClue] = useState(false);
   const [result, setResult] = useState(null); // null, 'correct', 'fixed' or 'wrong'
   const [score, setScore] = useState(0);
-  const [finished, setFinished] = useState(null);
+  const [outcome, setOutcome] = useState(null); // set after the tenth question
+  const [isFinished, setIsFinished] = useState(false);
   const stopwatch = useStopwatch();
 
   const { label } = TRAIL_STEPS[stepIndex(stepId)];
@@ -37,29 +39,33 @@ export default function TrailWalk({
     stopwatch.restart();
     const text = question.say ?? question.text;
     speak(example ? `Watch me first. ${text} The answer is ${question.answer}.` : text);
-  }, [question]);
+  }, [question, index]); // a missed tenth question is asked again straight away
 
   const answer = (given) => {
     const isCorrect = given === question.answer;
-    if (tries === 0 && !isSecondGo) onAnswer({ question, given, isCorrect, ms: stopwatch.elapsedMs() });
-    else onRetry(isCorrect);
-
-    if (isCorrect) {
-      if (tries === 0 && !hasClue && !isSecondGo) setScore(score + 1);
-      setResult(tries === 0 ? 'correct' : 'fixed');
-    } else if (tries > 0) {
-      setResult('wrong');
+    if (tries === 0 && !isSecondGo) {
+      const newScore = score + (isCorrect && !hasClue ? 1 : 0);
+      onAnswer({ question, given, isCorrect, ms: stopwatch.elapsedMs() });
+      setScore(newScore);
+      if (!isCorrect) setQueue([...queue, question]);
+      if (index === WALK_LENGTH - 1) {
+        setOutcome(walkResult(stepId, newScore, finishWalk(progress, stepId, newScore).steps[stepId]));
+        onScore(newScore);
+      }
+    } else {
+      onRetry(isCorrect);
     }
-    if (!isCorrect && tries === 0 && !isSecondGo) setQueue([...queue, question]);
+
+    if (isCorrect) setResult(tries === 0 ? 'correct' : 'fixed');
+    else if (tries > 0) setResult('wrong');
     setTries(tries + 1);
     setTyped('');
   };
 
   const next = () => {
     if (index + 1 === queue.length) {
-      const { steps } = finishWalk(progress, stepId, score);
-      setFinished(walkResult(stepId, score, steps[stepId]));
-      onFinish(score);
+      setIsFinished(true);
+      onFinish();
       return;
     }
     setIndex(index + 1);
@@ -68,17 +74,17 @@ export default function TrailWalk({
     setResult(null);
   };
 
-  if (finished) {
+  if (isFinished) {
     return (
       <Page className={TRAIL.theme.page}>
         <GameHeader title={label} onHome={onBack} isBack />
         <div className="flex-1 w-full bg-white rounded-3xl shadow-xl p-4 flex flex-col items-center justify-center gap-3 text-center">
           <p className="text-5xl">🐢</p>
-          <p className="text-2xl font-bold text-gray-800" role="status">{finished.message}</p>
+          <p className="text-2xl font-bold text-gray-800" role="status">{outcome.message}</p>
           <p className="text-xl font-bold text-pink-700">{score} of {WALK_LENGTH} right first time</p>
-          {finished.next && (
-            <button onClick={() => onOpenStep(finished.next.id)} className={`${BIG_BUTTON} bg-green-700`}>
-              Try: {finished.next.label}
+          {outcome.next && (
+            <button onClick={() => onOpenStep(outcome.next.id)} className={`${BIG_BUTTON} bg-green-700`}>
+              Try: {outcome.next.label}
             </button>
           )}
           <button onClick={onAgain} className={`${BIG_BUTTON} bg-pink-700`}>Walk again</button>
@@ -107,18 +113,7 @@ export default function TrailWalk({
     }
     if (question.options) {
       return (
-        <div className="flex justify-center gap-4 pb-6">
-          {question.options.map((option) => (
-            <button
-              key={option}
-              data-option
-              onClick={() => answer(option)}
-              className="w-24 h-24 bg-pink-700 text-white text-4xl font-bold rounded-2xl shadow-lg active:scale-95 transition"
-            >
-              {option}
-            </button>
-          ))}
-        </div>
+        <Options key={`${index}:${tries}`} options={question.options} color="bg-pink-700" onPick={answer} />
       );
     }
     return (

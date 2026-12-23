@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+
 /** Exactly the visible screen height; scrolls only if a screen is too small to fit. */
 export const Page = ({ className = '', children }) => (
   <main className={`h-dvh overflow-y-auto no-select bg-gradient-to-b ${className}`}>
@@ -57,6 +59,37 @@ export const Segmented = ({ options, value, onChange }) => (
     ))}
   </div>
 );
+
+export const BIG_BUTTON = 'w-full min-h-12 px-4 rounded-2xl text-lg font-bold text-white';
+
+const DOUBLE_TAP_MS = 300;
+
+/**
+ * Answers to pick from. They start disabled for a moment, so the second tap of
+ * a double tap can't answer. Give each try a new `key`.
+ */
+export const Options = ({ options, color, onPick }) => {
+  const [isReady, setIsReady] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setIsReady(true), DOUBLE_TAP_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <div className="flex justify-center gap-4 pb-6">
+      {options.map((option) => (
+        <button
+          key={option}
+          data-option
+          disabled={!isReady}
+          onClick={() => onPick(option)}
+          className={`w-20 h-20 text-white text-3xl font-bold rounded-2xl shadow-lg active:scale-95 transition ${color}`}
+        >
+          {option}
+        </button>
+      ))}
+    </div>
+  );
+};
 
 const PAD_KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 'clear', 0, 'check'];
 const SPECIAL_KEYS = {
